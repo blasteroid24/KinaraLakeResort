@@ -28,3 +28,7 @@ One line per judgment call: decision — why.
 - Text reveals are JS-applied only (GSAP inline styles); nothing is hidden by CSS — no-JS and reduced-motion users get static, visible text.
 - Split text keeps an sr-only copy and marks the animated copy `aria-hidden` — screen readers read whole sentences, not word fragments.
 - Water ripples are directional sines at irrational angles — value-noise gradients showed a visible cell grid at distance.
+- Estate built with a merge-by-material `Kit` — dozens of buildings cost ≈9 draw calls; layout lives in `data/estate.ts`.
+- Hotspots are DOM buttons positioned by a per-frame projector writing styles directly — keyboard-accessible, no React renders, hidden (unfocusable) when faded.
+- "Villas" hotspot sits on the hero Lake Villa — the stilt villas are the property's signature image.
+- ContactShadows deferred — the scene is a sloped terrain, and ContactShadows only works on a flat plane; it will go under the villa deck with the interiors.

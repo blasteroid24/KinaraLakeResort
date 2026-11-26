@@ -89,6 +89,8 @@ export const frame = {
   rail: 0,
   /** Overall page progress 0..1. */
   page: 0,
+  /** Global anchor coordinate: section index + local progress (see SmoothScroll). */
+  anchor: 0,
   /** Local progress per section, 0..1. */
   local: {} as Record<string, number>,
   /** Scroll-driven time of day (0..3) before user override. */

@@ -43,9 +43,14 @@ Status: ☐ todo · ◐ in progress · ☑ done
 - Verified: loader at 9%, intro timeline sampled, mid-descent, calm word scrub (desktop + 360 px), reduced motion (no split, rail snaps), static export contains the copy.
 - **Carried forward:** reduced-motion cross-fades between static camera views (Stage 10).
 
-## Stage 4 — Estate (Must) ☐
-- Villas ×3 variants, infinity pool, jetty, boat, pavilions, yoga deck, paths, lanterns, instanced trees with sway.
-- HTML hotspots projected from 3D, caption cards, skip tour.
+## Stage 4 — Estate (Must) ☑
+- `data/estate.ts` layout (reskinnable); `Kit` merges every part into one mesh per material (≈9 draw calls for all buildings).
+- Hero Lake Villa on stilts (interior volume reserved for Stage 6), 2 lake villas, 4 garden cottages, 2 Cloud Suite lofts = 9 villas; spa + restaurant pavilions; infinity pool with catch step + water shader; jetty with lantern posts; yoga deck; stepping-stone paths; festoon lanterns; sparse estate trees clear of footprints.
+- Boat drifts on a loop and writes ring ripples into the lake shader.
+- Windows, glass, lanterns and pool lights follow `atmo.glow` (dusk/night).
+- Hotspots: HTML buttons positioned per frame by `HotspotProjector` (no React renders), fade with the tour window + frame edges, hidden ⇒ unfocusable; caption card with drawn line; Escape/✕ to close; list fallback without WebGL. Skip tour scrolls smoothly.
+- Verified: estate aerial (day + dusk), hotspot opacities at 3 tour points, card open with focus + aria-expanded, rooms approach and inside view through the villa glass. Draw calls 60 (budget 150), initial JS 242 KB gzip.
+- **Deferred:** ContactShadows on decks (Stage 6 with interiors / Stage 10 tiers), bloom on glow (Stage 10).
 
 ## Stage 5 — Seasons & time of day (Must) ☐
 - Segmented control + slider (keyboard, ARIA), mobile bottom sheet.

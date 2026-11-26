@@ -1,6 +1,7 @@
 "use client";
 
 import { useExperience } from "@/store/experience";
+import { Estate } from "./estate/Estate";
 import { AtmosphereController } from "./world/AtmosphereController";
 import { Billboards } from "./world/Billboards";
 import { CloudSea } from "./world/CloudSea";
@@ -25,6 +26,7 @@ export function World() {
       <Terrain />
       <Lake />
       <Forest />
+      <Estate />
       <CloudSea />
       {/* Puffs around the descent path so passing through the deck feels volumetric */}
       <Billboards

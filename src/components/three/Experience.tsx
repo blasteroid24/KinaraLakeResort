@@ -7,6 +7,7 @@ import { ACESFilmicToneMapping, SRGBColorSpace } from "three";
 import { TIER, downgrade } from "@/lib/quality";
 import { experienceStore, useExperience } from "@/store/experience";
 import { CameraRig } from "./CameraRig";
+import { HotspotProjector } from "./HotspotProjector";
 import { Warmup } from "./Warmup";
 import { World } from "./World";
 import { RailDebug } from "./RailDebug";
@@ -40,6 +41,7 @@ export default function Experience() {
         }}
       />
       <CameraRig />
+      <HotspotProjector />
       <Suspense fallback={null}>
         <World />
         <Warmup />

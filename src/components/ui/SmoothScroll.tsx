@@ -71,6 +71,7 @@ export function SmoothScroll() {
       }
       const sectionIndex = Math.min(SECTION_IDS.length - 1, Math.floor(a));
       frame.page = scroll / maxScroll;
+      frame.anchor = a;
       frame.railTarget = reduced ? sectionRestRail(sectionIndex) : anchorToRail(a);
       if (reduced) frame.rail = frame.railTarget;
       frame.scrollTime = anchorToTime(a);

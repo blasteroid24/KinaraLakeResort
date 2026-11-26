@@ -55,8 +55,8 @@ vec2 waves(vec2 p, float t, float px) {
   vec2 d1 = normalize(vec2(0.8, 0.6));
   vec2 d2 = normalize(vec2(-0.4, 0.9));
   vec2 d3 = normalize(vec2(0.95, -0.3));
-  g += d1 * cos(dot(p, d1) * 0.55 + t * 0.9) * 0.06 * band(0.55, px);
-  g += d2 * cos(dot(p, d2) * 0.9 + t * 1.3) * 0.04 * band(0.9, px);
+  g += d1 * cos(dot(p, d1) * 0.55 + t * 0.9) * 0.032 * band(0.55, px);
+  g += d2 * cos(dot(p, d2) * 0.9 + t * 1.3) * 0.026 * band(0.9, px);
   g += d3 * cos(dot(p, d3) * 1.7 + t * 1.9) * 0.022 * band(1.7, px);
   // Extra directional ripples at irrational angles instead of value noise (whose gradient
   // shows a cell grid at distance).

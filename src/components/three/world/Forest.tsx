@@ -19,7 +19,12 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { atmo } from "@/lib/atmosphere";
 import { fbm, mulberry32 } from "@/lib/noise";
 import { TIER } from "@/lib/quality";
+import { footprints } from "@/data/estate";
 import { estateMask, lakeDistance, terrainHeight, terrainSlope } from "@/lib/terrain";
+
+const FOOTPRINTS = footprints();
+const nearBuilding = (x: number, z: number) =>
+  FOOTPRINTS.some((f) => (x - f.x) ** 2 + (z - f.z) ** 2 < (f.r + 2) ** 2);
 import { useExperience } from "@/store/experience";
 
 /** Tag every vertex of a part as foliage (1) or trunk (0) so the season can tint only leaves. */
@@ -64,7 +69,8 @@ function scatter(count: number, seed: number, kind: "pine" | "broad"): Spot[] {
     const h = terrainHeight(x, z);
     if (h < 1.6 || h > 125) continue;
     if (terrainSlope(x, z) > 1.05) continue;
-    if (estateMask(x, z) > 0.45 && rand() > 0.08) continue;
+    // Estate grounds: sparse garden trees, never inside a building footprint
+    if (estateMask(x, z) > 0.45 && (rand() > 0.4 || nearBuilding(x, z))) continue;
     const clump = fbm(x * 0.012 + (kind === "pine" ? 0 : 40), z * 0.012, 3);
     if (clump < -0.05) continue;
     // Pines prefer altitude, broadleaf the lower slopes
