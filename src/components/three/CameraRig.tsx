@@ -18,11 +18,22 @@ const dir = new Vector3();
  */
 export function CameraRig() {
   const camera = useThree((s) => s.camera);
+  const size = useThree((s) => s.size);
   const free = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("debug") === "free";
 
   useEffect(() => {
     frame.rail = frame.railTarget;
   }, []);
+
+  // Portrait screens: shift the projection centre down so each view's subject sits above the
+  // bottom-docked panels (the image moves up), instead of hiding behind them.
+  useEffect(() => {
+    const cam = camera as PerspectiveCamera;
+    const aspect = size.width / size.height;
+    if (aspect < 0.85) cam.setViewOffset(size.width, size.height, 0, size.height * 0.16, size.width, size.height);
+    else cam.clearViewOffset();
+    cam.updateProjectionMatrix();
+  }, [camera, size.width, size.height]);
 
   useFrame((state, delta) => {
     if (free) return;
@@ -49,7 +60,9 @@ export function CameraRig() {
     camera.position.copy(pos);
     camera.lookAt(look);
     const cam = camera as PerspectiveCamera;
-    const fov = railFov(t);
+    // Narrow screens lose horizontal view; open the vertical FOV a little to compensate.
+    const aspect = size.width / size.height;
+    const fov = railFov(t) * (aspect < 1 ? 1 + 0.28 * (1 - aspect) : 1);
     if (Math.abs(cam.fov - fov) > 0.01) {
       cam.fov = fov;
       cam.updateProjectionMatrix();

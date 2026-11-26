@@ -32,3 +32,7 @@ One line per judgment call: decision — why.
 - Hotspots are DOM buttons positioned by a per-frame projector writing styles directly — keyboard-accessible, no React renders, hidden (unfocusable) when faded.
 - "Villas" hotspot sits on the hero Lake Villa — the stilt villas are the property's signature image.
 - ContactShadows deferred — the scene is a sloped terrain, and ContactShadows only works on a flat plane; it will go under the villa deck with the interiors.
+- Weather particles are computed entirely in vertex shaders (seed + time, wrapped around the camera) — no CPU updates, one draw call per layer.
+- Rain and leaves are discarded inside the hero villa volume — the camera spends the Rooms section indoors.
+- Portrait screens use `setViewOffset` (16% down) plus a modest FOV boost — the rail is authored for landscape; this keeps subjects above bottom-docked panels without a second set of waypoints.
+- Mobile seasons sheet starts collapsed — the scene is the point of this section; the time slider is one tap away.

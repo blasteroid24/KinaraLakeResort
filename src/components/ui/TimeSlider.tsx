@@ -46,7 +46,9 @@ export function TimeSlider({ className }: { className?: string }) {
           if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) {
             e.preventDefault();
             const dir = e.key === "ArrowRight" || e.key === "ArrowUp" ? 1 : -1;
-            const next = Math.min(3, Math.max(0, Math.round(value) + dir));
+            // Read the live value: repeated key presses within one render would otherwise reuse a stale one.
+            const current = experienceStore.getState().timeOfDay;
+            const next = Math.min(3, Math.max(0, Math.round(current) + dir));
             experienceStore.getState().setTimeOfDay(next, true);
           }
         }}

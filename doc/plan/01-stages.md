@@ -52,10 +52,13 @@ Status: ☐ todo · ◐ in progress · ☑ done
 - Verified: estate aerial (day + dusk), hotspot opacities at 3 tour points, card open with focus + aria-expanded, rooms approach and inside view through the villa glass. Draw calls 60 (budget 150), initial JS 242 KB gzip.
 - **Deferred:** ContactShadows on decks (Stage 6 with interiors / Stage 10 tiers), bloom on glow (Stage 10).
 
-## Stage 5 — Seasons & time of day (Must) ☐
-- Segmented control + slider (keyboard, ARIA), mobile bottom sheet.
-- Scroll-driven time with user override + "auto" reset.
-- Weather particles (rain, leaves, fireflies/dust) — Should.
+## Stage 5 — Seasons & time of day (Must) ☑
+- Controls: segmented season radiogroup + time slider (keyboard jumps between named times, `aria-valuetext`), "Follow scroll" reset; verified scroll-drives → user overrides → scroll ignored → reset resumes.
+- Mobile bottom sheet: season control always visible; note + time slider expand from a handle (`aria-expanded`), collapsed content is `inert`.
+- Weather (GPU-animated instanced layers, camera-wrapped, 1 draw call each, skipped at 0): monsoon rain (wind-slanted streaks; lake shader splashes), winter falling leaves (tumbling), fireflies on the lawns at dusk/night (additive), daylight dust motes. Counts scale with tier; all off under reduced motion; rain/leaves excluded from the villa interior volume.
+- Portrait screens: projection centre shifted (`setViewOffset`) and FOV widened so subjects sit above bottom-docked panels.
+- Fixed: stale value in slider key handler (two presses only moved one step).
+- Verified: monsoon rain, winter leaves + dust, summer night fireflies + lantern pooling, mobile sheet collapsed/expanded + inert, override flow.
 
 ## Stage 6 — Rooms (Must) ☐
 - Three interiors at real villa positions; morph/cross-fade on switch.

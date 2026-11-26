@@ -12,6 +12,7 @@ import { MistPlanes } from "./world/MistPlanes";
 import { Silhouettes } from "./world/Silhouettes";
 import { Sky } from "./world/Sky";
 import { Terrain } from "./world/Terrain";
+import { Weather } from "./world/Weather";
 
 export function World() {
   const tier = useExperience((s) => s.tier);
@@ -62,6 +63,7 @@ export function World() {
         drift={2}
       />
       <MistPlanes />
+      <Weather />
     </>
   );
 }
