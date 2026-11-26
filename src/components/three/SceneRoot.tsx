@@ -1,0 +1,46 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { Component, useEffect, type ReactNode } from "react";
+import { detectTier, hasWebGL } from "@/lib/quality";
+import { experienceStore, useExperience } from "@/store/experience";
+
+const Experience = dynamic(() => import("./Experience"), { ssr: false });
+
+class SceneErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch(error: unknown) {
+    console.error("[kinara] scene failed, switching to static fallback", error);
+    experienceStore.getState().setWebgl("unavailable");
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+/** Mounts the single persistent canvas, or nothing when WebGL is unavailable (HTML fallback takes over). */
+export function SceneRoot() {
+  const webgl = useExperience((s) => s.webgl);
+
+  useEffect(() => {
+    const ok = hasWebGL();
+    experienceStore.setState({ webgl: ok ? "ok" : "unavailable", tier: ok ? detectTier() : "low" });
+    if (!ok) experienceStore.getState().setReady();
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.webgl = webgl;
+  }, [webgl]);
+
+  if (webgl !== "ok") return null;
+  return (
+    <div className="fixed inset-0 -z-10" aria-hidden="true">
+      <SceneErrorBoundary>
+        <Experience />
+      </SceneErrorBoundary>
+    </div>
+  );
+}

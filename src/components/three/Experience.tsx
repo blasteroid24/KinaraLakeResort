@@ -1,0 +1,46 @@
+"use client";
+
+import { Canvas } from "@react-three/fiber";
+import { PerformanceMonitor, Stats } from "@react-three/drei";
+import { Suspense } from "react";
+import { ACESFilmicToneMapping, SRGBColorSpace } from "three";
+import { TIER, downgrade } from "@/lib/quality";
+import { experienceStore, useExperience } from "@/store/experience";
+import { CameraRig } from "./CameraRig";
+import { World } from "./World";
+import { RailDebug } from "./RailDebug";
+
+export default function Experience() {
+  const tier = useExperience((s) => s.tier);
+  const debug = useExperience((s) => s.debug);
+
+  return (
+    <Canvas
+      dpr={TIER[tier].dpr}
+      gl={{ antialias: false, powerPreference: "high-performance", stencil: false, alpha: false }}
+      camera={{ fov: 42, near: 0.1, far: 2400, position: [0, 255, 360] }}
+      onCreated={({ gl }) => {
+        gl.toneMapping = ACESFilmicToneMapping;
+        gl.outputColorSpace = SRGBColorSpace;
+        gl.domElement.addEventListener("webglcontextlost", (e) => {
+          e.preventDefault();
+          experienceStore.getState().setWebgl("unavailable");
+        });
+      }}
+    >
+      <PerformanceMonitor
+        flipflops={2}
+        onDecline={() => {
+          const s = experienceStore.getState();
+          if (s.tier !== "low") s.setTier(downgrade(s.tier));
+        }}
+      />
+      <CameraRig />
+      <Suspense fallback={null}>
+        <World />
+      </Suspense>
+      {debug && <RailDebug />}
+      {debug && process.env.NODE_ENV !== "production" && <Stats className="!top-auto !bottom-0" />}
+    </Canvas>
+  );
+}

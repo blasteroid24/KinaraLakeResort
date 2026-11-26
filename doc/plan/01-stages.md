@@ -11,7 +11,7 @@ Status: ☐ todo · ◐ in progress · ☑ done
 - Prettier + tailwind plugin, `typecheck` / `format` scripts, `output: 'export'`.
 - **Done when:** `pnpm dev` serves, `pnpm build` produces `out/`.
 
-## Stage 1 — Foundation (Must) ◐
+## Stage 1 — Foundation (Must) ☑
 - `src/data/site.ts` (all copy, rooms, contact, dishes, experiences, reviews, hotspots, seasons).
 - `src/data/rail.ts` — named waypoints, per-section segments, centripetal splines.
 - `src/store/useExperience.ts` — zustand vanilla store: progress, rawProgress, season, timeOfDay, timeOverride, room, view, tier, reducedMotion, webgl status, activeSection.
@@ -24,12 +24,13 @@ Status: ☐ todo · ◐ in progress · ☑ done
 - Metadata, OG image, JSON-LD `Resort`.
 - **Done when:** scrolling the page moves a camera through a placeholder world along the debug spline; fallback renders when WebGL disabled; no re-renders on scroll.
 
-## Stage 2 — World (Must) ☐
+## Stage 2 — World (Must) ◐
 - Terrain (layered noise, lake basin, vertex colour gradient, far hill silhouettes).
 - Lake shader (depth tint, fresnel, ripples, glint, sky reflection, flat low-tier variant).
 - Sky dome + cloud billboards + mist planes.
 - Lighting rig: sun, Environment + Lightformers, fog.
 - Atmosphere system: `season × timeOfDay` → palette (sky, fog, water, sun, foliage, page bg/fg) interpolated per frame.
+- First pass in: terrain, lake shader, sky, clouds, mist, lights, atmosphere. **To tune:** mist density on hills, hero fog wash-out, lake reads small from the ridge, camera clearance over hills, hero text contrast (add bottom gradient scrim).
 - **Done when:** hero → estate flight looks like a lake in hills at all 4 times of day.
 
 ## Stage 3 — Hero, loader, Edge of Calm (Must) ☐
