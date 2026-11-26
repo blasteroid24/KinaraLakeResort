@@ -42,9 +42,9 @@ export function detectTier(): QualityTier {
 }
 
 export const TIER = {
-  high: { dpr: [1, 2] as [number, number], trees: 900, particles: 1, post: "full", shadows: true, water: "full", terrainSeg: 220 },
-  medium: { dpr: [1, 1.5] as [number, number], trees: 500, particles: 0.5, post: "lite", shadows: true, water: "full", terrainSeg: 160 },
-  low: { dpr: [1, 1] as [number, number], trees: 220, particles: 0.2, post: "none", shadows: false, water: "flat", terrainSeg: 110 },
+  high: { dpr: [1, 2] as [number, number], trees: 900, particles: 1, post: "full", shadows: true, water: "full", terrainSeg: 240 },
+  medium: { dpr: [1, 1.5] as [number, number], trees: 500, particles: 0.5, post: "lite", shadows: true, water: "full", terrainSeg: 180 },
+  low: { dpr: [1, 1] as [number, number], trees: 220, particles: 0.2, post: "none", shadows: false, water: "flat", terrainSeg: 120 },
 } as const;
 
 export const downgrade = (t: QualityTier): QualityTier =>

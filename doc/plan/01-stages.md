@@ -9,7 +9,7 @@ Status: ☐ todo · ◐ in progress · ☑ done
 - Next.js 16.4 (App Router, TS strict, Tailwind v4, ESLint) scaffolded with pnpm.
 - Deps installed; `three` + `@types/three` pinned to 0.187 (postprocessing peer `<0.188`). React 19.3 satisfies R3F 9 (`<19.4`).
 - Prettier + tailwind plugin, `typecheck` / `format` scripts, `output: 'export'`.
-- **Done when:** `pnpm dev` serves, `pnpm build` produces `out/`.
+- **Done when:** `pnpm dev` serves, `pnpm build` produces `out/`. ✔ verified in Stage 2 (static export, 239 KB gzip initial JS).
 
 ## Stage 1 — Foundation (Must) ☑
 - `src/data/site.ts` (all copy, rooms, contact, dishes, experiences, reviews, hotspots, seasons).
@@ -24,14 +24,16 @@ Status: ☐ todo · ◐ in progress · ☑ done
 - Metadata, OG image, JSON-LD `Resort`.
 - **Done when:** scrolling the page moves a camera through a placeholder world along the debug spline; fallback renders when WebGL disabled; no re-renders on scroll.
 
-## Stage 2 — World (Must) ◐
-- Terrain (layered noise, lake basin, vertex colour gradient, far hill silhouettes).
-- Lake shader (depth tint, fresnel, ripples, glint, sky reflection, flat low-tier variant).
-- Sky dome + cloud billboards + mist planes.
-- Lighting rig: sun, Environment + Lightformers, fog.
-- Atmosphere system: `season × timeOfDay` → palette (sky, fog, water, sun, foliage, page bg/fg) interpolated per frame.
-- First pass in: terrain, lake shader, sky, clouds, mist, lights, atmosphere. **To tune:** mist density on hills, hero fog wash-out, lake reads small from the ridge, camera clearance over hills, hero text contrast (add bottom gradient scrim).
-- **Done when:** hero → estate flight looks like a lake in hills at all 4 times of day.
+## Stage 2 — World (Must) ☑
+- Terrain: layered fbm hills, smooth far range that breaks the cloud sea, side ranges, irregular shoreline (wobble mirrored in the water shader), estate shelf with a thin beach, per-vertex grass tone, GPU season tint.
+- Lake shader: depth tint, fresnel, sky reflection, sun glint, rain rings, boat-ring uniforms, lantern light pooling at dusk, `fwidth` band filtering (no moiré), flat low-tier variant.
+- Sky dome + stars, cloud sea with a clear window over the lake that dissolves after the breakthrough, cloud/mist billboards, water-hugging mist planes, layered distant silhouettes.
+- Instanced forest (pines + broadleaf, wind sway, seasonal tint) — moved here from Stage 4.
+- Atmosphere: season × time palette, altitude-aware fog, page text colour flip with hysteresis.
+- Rail retuned with `pnpm rail:check` (terrain clearance + spin detection); per-waypoint `fov`; rooms swoop now enters through the villa's back (no look-target flip).
+- Canvas fades in after first frames; three.js moved out of the initial bundle.
+- Verified by screenshot: hero, breakthrough, Edge of Calm, estate, seasons at summer day/dusk/night, monsoon day, winter dawn; 360 px low tier. 15 draw calls, ~165k tris (high).
+- **Carried forward:** estate buildings (Stage 4), hero text reveal + loader UI (Stage 3), calm panel too large on mobile (Stage 3).
 
 ## Stage 3 — Hero, loader, Edge of Calm (Must) ☐
 - Water-level loader tied to `gl.compile` + warm-up frames.

@@ -24,6 +24,7 @@ class SceneErrorBoundary extends Component<{ children: ReactNode }, { failed: bo
 /** Mounts the single persistent canvas, or nothing when WebGL is unavailable (HTML fallback takes over). */
 export function SceneRoot() {
   const webgl = useExperience((s) => s.webgl);
+  const ready = useExperience((s) => s.ready);
 
   useEffect(() => {
     const ok = hasWebGL();
@@ -37,7 +38,11 @@ export function SceneRoot() {
 
   if (webgl !== "ok") return null;
   return (
-    <div className="fixed inset-0 -z-10" aria-hidden="true">
+    <div
+      className="fixed inset-0 z-0 transition-opacity duration-[1800ms] ease-[var(--ease-drift)]"
+      style={{ opacity: ready ? 1 : 0 }}
+      aria-hidden="true"
+    >
       <SceneErrorBoundary>
         <Experience />
       </SceneErrorBoundary>

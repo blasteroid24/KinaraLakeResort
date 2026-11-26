@@ -17,3 +17,10 @@ One line per judgment call: decision — why.
 - `react-hooks/immutability` disabled for `src/components/three/**` — R3F mutates three.js objects in `useFrame` by design.
 - JSON-LD `Resort` omits reviews/ratings — the reviews are fictional (Google structured-data policy).
 - maath `easing.damp` adds a `__damp` key to the damped object — iterate a fixed `SEASON_KEYS` list, never `Object.keys`.
+- Scrims are solid tints, no `backdrop-filter` — a live blur over a full-screen WebGL canvas is a real per-frame cost on mid-range phones. (A blank hero seen while testing was a headless-Playwright first-capture artifact, not caused by blur.)
+- Canvas fades in after its first 4 rendered frames (`FirstFrames` → `ready`) — no flash of an empty scene; Stage 3's loader builds on this.
+- Rail waypoints can carry `fov` (default 42°) — wide establishing shots (hero 50°, seasons 58°) need it to fit lake + sky.
+- Instanced forest moved from Stage 4 into Stage 2 — the hills read as bare without it.
+- Mountains use smooth-stepped fbm, not ridged noise — ridged crests alias into needles on a ~5-unit terrain grid.
+- Cloud sea dissolves once the camera is below it — "breaks through into clear air"; avoids an overcast ceiling over later sections.
+- Shoreline wobble is a closed-form function mirrored in the water shader — terrain shore and shader shore-lap stay aligned.

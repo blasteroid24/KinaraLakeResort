@@ -30,8 +30,9 @@ void main() {
   float n = fbm4(p);
   float n2 = fbm3(p * 2.7 - uTime * 0.01);
   float a = smoothstep(0.45, 0.85, n * 0.75 + n2 * 0.35);
-  // Fade toward the plane edges
-  float edge = smoothstep(260.0, 140.0, length(vWorld.xz - vec2(0.0, 10.0)));
+  // Hug the water: fade out before the plane meets the rising shore (no hard terrain intersection)
+  float e = length(vWorld.xz / vec2(92.0, 62.0));
+  float edge = smoothstep(1.12, 0.8, e);
   // Fade when the camera is right on top of it
   float near = smoothstep(2.0, 14.0, abs(cameraPosition.y - vWorld.y));
   float alpha = a * edge * near * uAmount * 0.55;

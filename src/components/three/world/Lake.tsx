@@ -47,20 +47,21 @@ varying vec3 vWorld;
 #include <fog_pars_fragment>
 ${glslNoise}
 
-vec2 waves(vec2 p, float t) {
+// Each band fades out as its wavelength approaches pixel size (fwidth), killing moire at grazing angles.
+float band(float freq, float px) { return 1.0 - smoothstep(0.25, 0.9, freq * px); }
+
+vec2 waves(vec2 p, float t, float px) {
   vec2 g = vec2(0.0);
-  // Directional swells (analytic gradients)
   vec2 d1 = normalize(vec2(0.8, 0.6));
   vec2 d2 = normalize(vec2(-0.4, 0.9));
   vec2 d3 = normalize(vec2(0.95, -0.3));
-  g += d1 * cos(dot(p, d1) * 0.55 + t * 0.9) * 0.06;
-  g += d2 * cos(dot(p, d2) * 0.9 + t * 1.3) * 0.04;
-  g += d3 * cos(dot(p, d3) * 1.7 + t * 1.9) * 0.025;
-  // Soft noise ripples
+  g += d1 * cos(dot(p, d1) * 0.55 + t * 0.9) * 0.06 * band(0.55, px);
+  g += d2 * cos(dot(p, d2) * 0.9 + t * 1.3) * 0.04 * band(0.9, px);
+  g += d3 * cos(dot(p, d3) * 1.7 + t * 1.9) * 0.022 * band(1.7, px);
   vec2 q = p * 0.35 + vec2(t * 0.08, -t * 0.05);
   float e = 0.15;
   float n0 = fbm3(q);
-  g += vec2(fbm3(q + vec2(e, 0.0)) - n0, fbm3(q + vec2(0.0, e)) - n0) / e * 0.06;
+  g += vec2(fbm3(q + vec2(e, 0.0)) - n0, fbm3(q + vec2(0.0, e)) - n0) / e * 0.06 * band(1.4, px);
   return g;
 }
 
@@ -81,13 +82,21 @@ vec2 rain(vec2 p, float t) {
   return g;
 }
 
+float lakeE(vec2 p) {
+  vec2 n = p / uLake;
+  float a = atan(n.y, n.x);
+  float w = 1.0 + 0.07 * sin(a * 3.0 + 3.14159265) + 0.05 * sin(a * 5.0 + 1.5707963) + 0.025 * sin(a * 7.0 + 1.3);
+  return length(n) / w;
+}
+
 void main() {
   vec2 p = vWorld.xz;
-  float e = length(p / uLake);
+  float e = lakeE(p);
   vec2 g = vec2(0.0);
+  float px = length(fwidth(p));
   if (uFlat < 0.5) {
-    g += waves(p, uTime);
-    g += rain(p, uTime) * uRain;
+    g += waves(p, uTime, px);
+    g += rain(p, uTime) * uRain * band(6.0, px);
     for (int i = 0; i < ${MAX_RINGS}; i++) {
       vec4 r = uRings[i];
       float age = uTime - r.z;
@@ -113,9 +122,10 @@ void main() {
   vec3 col = mix(base, sky, clamp(fres * 0.92, 0.0, 1.0));
   float spec = pow(max(dot(R, uSunDir), 0.0), 220.0) * 3.5 + pow(max(dot(R, uSunDir), 0.0), 24.0) * 0.12;
   col += uSunColor * spec * min(uSunIntensity, 2.0);
-  // Warm lantern shimmer at night near the estate shore
-  float shoreGlow = smoothstep(30.0, 0.0, abs(p.y - 52.0)) * smoothstep(60.0, 0.0, abs(p.x)) * uGlow;
-  col += vec3(0.9, 0.55, 0.2) * shoreGlow * 0.08 * (0.6 + 0.4 * sin(p.x * 3.0 + uTime));
+  // Warm lantern light pooling on the water in front of the villas after dusk
+  float pool = exp(-pow(length((p - vec2(-6.0, 48.0)) / vec2(34.0, 14.0)), 2.0)) * uGlow;
+  float flicker = 0.75 + 0.25 * vnoise(p * vec2(0.25, 1.2) + vec2(0.0, uTime * 0.6));
+  col += vec3(0.95, 0.6, 0.25) * pool * flicker * 0.22;
   // Gentle shoreline lap
   float lap = smoothstep(0.9, 0.995, e) * (0.5 + 0.5 * sin(uTime * 0.9 - e * 90.0));
   col = mix(col, col + vec3(0.1), lap * 0.45);
@@ -128,7 +138,7 @@ void main() {
 export function Lake() {
   const tier = useExperience((s) => s.tier);
   const geometry = useMemo(() => {
-    const g = new PlaneGeometry(LAKE.rx * 2 + 40, LAKE.rz * 2 + 40, 1, 1);
+    const g = new PlaneGeometry(LAKE.rx * 2.3 + 40, LAKE.rz * 2.3 + 40, 1, 1);
     g.rotateX(-Math.PI / 2);
     return g;
   }, []);

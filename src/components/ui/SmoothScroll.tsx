@@ -5,7 +5,7 @@ import Lenis from "lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SECTION_IDS } from "@/data/rail";
-import { anchorToRail, anchorToTime, sectionRestRail } from "@/lib/rail";
+import { anchorToRail, anchorToTime, sectionRestRail } from "@/lib/railAnchors";
 import { setLenis } from "@/lib/lenis";
 import { experienceStore, frame } from "@/store/experience";
 
@@ -22,6 +22,10 @@ export function SmoothScroll() {
     const reduced =
       params.has("reduced") || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     experienceStore.setState({ reducedMotion: reduced, debug: params.has("debug") });
+    if (params.has("debug")) {
+      // Dev handle for tuning from the console: __kinara.store.getState().setSeason("winter")
+      (window as unknown as { __kinara: unknown }).__kinara = { store: experienceStore, frame };
+    }
 
     const lenis = new Lenis({
       lerp: reduced ? 1 : 0.075,

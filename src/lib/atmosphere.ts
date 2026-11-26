@@ -50,8 +50,8 @@ const TIMES: TimeKey[] = [
   // night
   {
     skyTop: "#070d1c", skyHorizon: "#1d2a45", fog: "#141d2e", sun: "#9db4ff",
-    sunIntensity: 0.35, sunElevation: 38, sunAzimuth: 300,
-    hemiSky: "#2b3b5e", hemiGround: "#0d0f14", hemiIntensity: 0.28,
+    sunIntensity: 0.55, sunElevation: 38, sunAzimuth: 300,
+    hemiSky: "#2b3b5e", hemiGround: "#0d0f14", hemiIntensity: 0.36,
     waterShallow: "#1d3340", waterDeep: "#060d16", glow: 1, stars: 1, envIntensity: 0.18,
   },
 ];
@@ -73,15 +73,15 @@ interface SeasonMod {
 
 const SEASONS: Record<SeasonId, SeasonMod> = {
   summer: {
-    tint: "#ffffff", tintAmount: 0, fogDensity: 0.0016, sunMul: 1, rain: 0, mist: 0.35,
+    tint: "#ffffff", tintAmount: 0, fogDensity: 0.0011, sunMul: 1, rain: 0, mist: 0.35,
     leaves: 0, fireflies: 1, foliage: "#6f9a4c", pine: "#2f5a3a", grass: "#7fa257", cloudCover: 0.45,
   },
   monsoon: {
-    tint: "#7d8c92", tintAmount: 0.42, fogDensity: 0.0032, sunMul: 0.45, rain: 1, mist: 0.75,
+    tint: "#7d8c92", tintAmount: 0.42, fogDensity: 0.0024, sunMul: 0.45, rain: 1, mist: 0.75,
     leaves: 0, fireflies: 0.2, foliage: "#3f8a45", pine: "#1f4d36", grass: "#4f8f46", cloudCover: 0.85,
   },
   winter: {
-    tint: "#dfe5ea", tintAmount: 0.28, fogDensity: 0.0026, sunMul: 0.7, rain: 0, mist: 1,
+    tint: "#dfe5ea", tintAmount: 0.28, fogDensity: 0.0019, sunMul: 0.7, rain: 0, mist: 1,
     leaves: 1, fireflies: 0, foliage: "#b0894a", pine: "#3b5446", grass: "#9a9a6c", cloudCover: 0.6,
   },
 };
@@ -181,10 +181,11 @@ export function computeAtmosphere(time: number, w: SeasonWeights) {
   // At night the tint is darkened so monsoon nights stay dark.
   const darkness = 1 - atmo.envIntensity;
   const nightTint = tmp2.copy(tint).multiplyScalar(Math.max(0.15, 1 - darkness * 1.1));
-  atmo.skyTop.lerp(nightTint, tintAmount * 0.8);
-  atmo.skyHorizon.lerp(nightTint, tintAmount);
+  atmo.skyTop.lerp(nightTint, Math.min(1, tintAmount * 1.5));
+  atmo.skyHorizon.lerp(nightTint, Math.min(1, tintAmount * 1.2));
   atmo.fog.lerp(nightTint, tintAmount);
-  atmo.waterShallow.lerp(nightTint, tintAmount * 0.35);
+  atmo.waterShallow.lerp(nightTint, tintAmount * 0.75);
+  atmo.waterDeep.lerp(nightTint.multiplyScalar(0.35), tintAmount * 0.5);
   atmo.sunIntensity *= sunMul;
   // Winter sun sits lower in the sky
   atmo.sunElevation *= 1 - 0.35 * (w.winter / total);

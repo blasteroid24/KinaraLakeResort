@@ -15,16 +15,16 @@ const DAY_VARS = {
   "--page-fg": "#0f2a28",
   "--page-muted": "rgb(15 42 40 / 0.68)",
   "--page-line": "rgb(15 42 40 / 0.22)",
-  "--scrim": "rgb(238 241 238 / 0.72)",
-  "--scrim-strong": "rgb(238 241 238 / 0.86)",
+  "--scrim": "rgb(238 241 238 / 0.8)",
+  "--scrim-strong": "rgb(238 241 238 / 0.9)",
 };
 const NIGHT_VARS = {
   "--page-bg": "#0c1420",
   "--page-fg": "#f3efe6",
   "--page-muted": "rgb(243 239 230 / 0.74)",
   "--page-line": "rgb(243 239 230 / 0.24)",
-  "--scrim": "rgb(10 18 28 / 0.55)",
-  "--scrim-strong": "rgb(10 18 28 / 0.78)",
+  "--scrim": "rgb(10 18 28 / 0.66)",
+  "--scrim-strong": "rgb(10 18 28 / 0.84)",
 };
 
 /**
@@ -46,7 +46,7 @@ export function AtmosphereController() {
 
   const nightFlag = useMemo(() => ({ v: -1 }), []);
 
-  useFrame((_, delta) => {
+  useFrame(({ camera }, delta) => {
     const dt = Math.min(delta, 0.1);
     const s = experienceStore.getState();
     const target = s.timeOverride ? s.timeOfDay : frame.scrollTime;
@@ -60,7 +60,9 @@ export function AtmosphereController() {
     frame.night = atmo.night;
 
     fog.color.copy(atmo.fog);
-    fog.density = atmo.fogDensity;
+    // Thinner fog when flying high: distances are larger up there, and the hero needs clarity.
+    const altitude = Math.min(1, Math.max(0, (camera.position.y - 40) / 200));
+    fog.density = atmo.fogDensity * (1 - 0.25 * altitude);
     scene.environmentIntensity = atmo.envIntensity;
 
     // Hysteresis so text colour doesn't flicker around the threshold.

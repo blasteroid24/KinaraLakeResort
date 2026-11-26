@@ -24,7 +24,7 @@ export default function Home() {
       <SceneRoot />
       <SmoothScroll />
       <Nav />
-      <main id="main">
+      <main id="main" className="relative z-10">
         <Hero />
         <Calm />
         <Estate />

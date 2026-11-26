@@ -1,7 +1,7 @@
 "use client";
 
-import { Html, Line, OrbitControls } from "@react-three/drei";
-import { useMemo } from "react";
+import { Line, OrbitControls } from "@react-three/drei";
+import { useEffect, useMemo } from "react";
 import { waypoints } from "@/data/rail";
 import { lookCurve, positionCurve } from "@/lib/rail";
 
@@ -10,6 +10,11 @@ export function RailDebug() {
   const posPts = useMemo(() => positionCurve.getPoints(600), []);
   const lookPts = useMemo(() => lookCurve.getPoints(600), []);
   const free = new URLSearchParams(window.location.search).get("debug") === "free";
+
+  useEffect(() => {
+    // Labels in the console instead of <Html> (which spawns a React root per label).
+    console.table(waypoints.map((w, i) => ({ i, id: w.id, section: w.section, at: w.at, pos: w.pos.join(", ") })));
+  }, []);
 
   return (
     <group>
@@ -25,11 +30,6 @@ export function RailDebug() {
             <sphereGeometry args={[0.8, 10, 10]} />
             <meshBasicMaterial color="#3ad1c4" />
           </mesh>
-          <Html position={w.pos} center distanceFactor={120} style={{ pointerEvents: "none" }}>
-            <span className="rounded bg-black/70 px-1.5 py-0.5 font-mono text-[10px] whitespace-nowrap text-white">
-              {w.id} · {w.section}@{w.at}
-            </span>
-          </Html>
         </group>
       ))}
       {free && <OrbitControls makeDefault target={[0, 0, 40]} />}

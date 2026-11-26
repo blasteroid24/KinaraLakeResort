@@ -3,9 +3,9 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { easing } from "maath";
 import { useEffect } from "react";
-import { Vector3 } from "three";
+import { PerspectiveCamera, Vector3 } from "three";
 import { LOOK_AHEAD_MIN } from "@/data/rail";
-import { lookCurve, positionCurve } from "@/lib/rail";
+import { lookCurve, positionCurve, railFov } from "@/lib/rail";
 import { experienceStore, frame } from "@/store/experience";
 
 const pos = new Vector3();
@@ -48,6 +48,12 @@ export function CameraRig() {
 
     camera.position.copy(pos);
     camera.lookAt(look);
+    const cam = camera as PerspectiveCamera;
+    const fov = railFov(t);
+    if (Math.abs(cam.fov - fov) > 0.01) {
+      cam.fov = fov;
+      cam.updateProjectionMatrix();
+    }
   });
 
   return null;

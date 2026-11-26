@@ -5,16 +5,17 @@ import { useMemo } from "react";
 import { BufferAttribute, Color, MeshStandardMaterial, PlaneGeometry } from "three";
 import { atmo } from "@/lib/atmosphere";
 import { TIER } from "@/lib/quality";
+import { fbm } from "@/lib/noise";
 import { terrainHeight, terrainSlope } from "@/lib/terrain";
 import { useExperience } from "@/store/experience";
 
 const SAND = new Color("#cdb994");
 const WET = new Color("#6d6650");
-const ROCK = new Color("#7e7a70");
+const ROCK = new Color("#6f6a60");
 const SNOW = new Color("#eef2f4");
-const SIZE_X = 1100;
-const SIZE_Z = 1100;
-const CENTER_Z = -140;
+const SIZE_X = 1300;
+const SIZE_Z = 1300;
+const CENTER_Z = -220;
 
 /**
  * Displaced plane, faceted (flat shading). Vertex colours carry sand/rock/snow;
@@ -31,6 +32,7 @@ export function Terrain() {
     const pos = g.attributes.position;
     const colors = new Float32Array(pos.count * 3);
     const grass = new Float32Array(pos.count);
+    const tone = new Float32Array(pos.count);
     const c = new Color();
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i);
@@ -40,20 +42,23 @@ export function Terrain() {
       const slope = terrainSlope(x, z);
       let gw = 0;
       if (h < -0.6) c.copy(WET);
-      else if (h < 1.4) c.copy(SAND).lerp(WET, Math.max(0, -h) * 0.6);
+      else if (h < 0.95) c.copy(SAND).lerp(WET, Math.max(0, -h) * 0.6);
       else {
         c.copy(ROCK);
-        gw = Math.max(0, Math.min(1, 1.25 - slope * 0.9)) * (1 - Math.min(1, Math.max(0, (h - 95) / 40)));
-        gw *= Math.min(1, (h - 1.4) / 1.6);
+        gw = Math.max(0, Math.min(1, 1.6 - slope * 1.1)) * (1 - Math.min(1, Math.max(0, (h - 110) / 45)));
+        gw *= Math.min(1, (h - 0.95) / 1.2);
       }
-      if (h > 150) c.lerp(SNOW, Math.min(1, (h - 150) / 30) * (slope < 1.4 ? 1 : 0.4));
+      if (h > 180) c.lerp(SNOW, Math.min(1, (h - 180) / 35) * (slope < 1.6 ? 1 : 0.45));
       // Subtle per-vertex variation for the low-poly look
       const jitter = 0.94 + ((Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1) * 0.08;
       colors.set([c.r * jitter, c.g * jitter, c.b * jitter], i * 3);
       grass[i] = gw;
+      // Meadow patches + darker, cooler grass higher up
+      tone[i] = 0.86 + fbm(x * 0.018 + 4, z * 0.018, 3) * 0.32 - Math.min(0.18, Math.max(0, h - 20) / 300);
     }
     g.setAttribute("color", new BufferAttribute(colors, 3));
     g.setAttribute("aGrass", new BufferAttribute(grass, 1));
+    g.setAttribute("aTone", new BufferAttribute(tone, 1));
     g.computeVertexNormals();
     g.computeBoundingSphere();
     return g;
@@ -65,13 +70,13 @@ export function Terrain() {
     m.onBeforeCompile = (shader) => {
       shader.uniforms.uGrass = uniforms.uGrass;
       shader.vertexShader = shader.vertexShader
-        .replace("#include <common>", "#include <common>\nattribute float aGrass;\nvarying float vGrass;")
-        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvGrass = aGrass;");
+        .replace("#include <common>", "#include <common>\nattribute float aGrass;\nattribute float aTone;\nvarying float vGrass;\nvarying float vTone;")
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvGrass = aGrass;\nvTone = aTone;");
       shader.fragmentShader = shader.fragmentShader
-        .replace("#include <common>", "#include <common>\nuniform vec3 uGrass;\nvarying float vGrass;")
+        .replace("#include <common>", "#include <common>\nuniform vec3 uGrass;\nvarying float vGrass;\nvarying float vTone;")
         .replace(
           "#include <color_fragment>",
-          "#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, uGrass * (0.82 + 0.36 * vColor.g), vGrass);",
+          "#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, uGrass * vTone, vGrass);",
         );
     };
     m.userData.uniforms = uniforms;

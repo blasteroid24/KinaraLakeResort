@@ -7,6 +7,7 @@ import { ACESFilmicToneMapping, SRGBColorSpace } from "three";
 import { TIER, downgrade } from "@/lib/quality";
 import { experienceStore, useExperience } from "@/store/experience";
 import { CameraRig } from "./CameraRig";
+import { FirstFrames } from "./FirstFrames";
 import { World } from "./World";
 import { RailDebug } from "./RailDebug";
 
@@ -18,8 +19,10 @@ export default function Experience() {
     <Canvas
       dpr={TIER[tier].dpr}
       gl={{ antialias: false, powerPreference: "high-performance", stencil: false, alpha: false }}
-      camera={{ fov: 42, near: 0.1, far: 2400, position: [0, 255, 360] }}
-      onCreated={({ gl }) => {
+      camera={{ fov: 42, near: 0.1, far: 2400, position: [0, 272, 380] }}
+      onCreated={({ gl, scene, camera }) => {
+        const k = (window as unknown as { __kinara?: Record<string, unknown> }).__kinara;
+        if (k) Object.assign(k, { scene, camera, gl });
         gl.toneMapping = ACESFilmicToneMapping;
         gl.outputColorSpace = SRGBColorSpace;
         gl.domElement.addEventListener("webglcontextlost", (e) => {
@@ -38,6 +41,7 @@ export default function Experience() {
       <CameraRig />
       <Suspense fallback={null}>
         <World />
+        <FirstFrames />
       </Suspense>
       {debug && <RailDebug />}
       {debug && process.env.NODE_ENV !== "production" && <Stats className="!top-auto !bottom-0" />}
