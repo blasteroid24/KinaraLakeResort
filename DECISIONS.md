@@ -44,3 +44,12 @@ One line per judgment call: decision — why.
 - Night limits enforced with our own `disabled` matchers, not the picker's `min`/`max` — those count days, the brief counts nights.
 - Guest count is derived (`min(requested, capacity)`) rather than clamped in an effect — no cascading render, and the requested count returns when a larger room is picked.
 - Planner room choice writes the shared store — picking a room here also changes the Rooms section interior.
+
+## Stage 8
+- Vignettes use a custom single-loop scissor renderer, not drei `<View>`: View takes over the render loop per view, re-measures every view each frame regardless of section, and toggles React state when going off-screen. Ours measures only while Experiences is near (anchor 5.25–7.3) and does no React work per frame.
+- The main scene render moved to an explicit priority-1 `MainRender` so vignettes (priority 2) — and later post-processing — compose in the same frame.
+- Card picture slots are transparent holes in the DOM (text panel carries the scrim); the canvas behind fills them. Corners are square because scissor rects are rectangular.
+- Vignettes have fixed times of day (sunrise yoga, dusk boat, night bonfire) independent of the global atmosphere — they read as windows into other moments.
+- Particles use a seeded PRNG (React purity lint + stable layouts across reloads).
+- Tailwind v4 `scale-x-*` uses the CSS `scale` property, which composes with inline `transform`; the progress rule sets its initial `scaleX(0)` inline instead.
+- Experiences heading gets a scrim panel; it was illegible over the forest.

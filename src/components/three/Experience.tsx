@@ -11,6 +11,7 @@ import { HotspotProjector } from "./HotspotProjector";
 import { Warmup } from "./Warmup";
 import { World } from "./World";
 import { RailDebug } from "./RailDebug";
+import { MainRender, Vignettes } from "./vignettes/Vignettes";
 
 export default function Experience() {
   const tier = useExperience((s) => s.tier);
@@ -46,6 +47,8 @@ export default function Experience() {
         <World />
         <Warmup />
       </Suspense>
+      <MainRender />
+      <Vignettes />
       {debug && <RailDebug />}
       {debug && process.env.NODE_ENV !== "production" && <Stats className="!top-auto !bottom-0" />}
     </Canvas>

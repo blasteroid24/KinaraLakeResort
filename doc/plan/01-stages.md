@@ -77,8 +77,12 @@ Status: ☐ todo · ◐ in progress · ☑ done
 - Fixed: horizontal overflow on mobile (hero wash, hotspot layer).
 - Verified in browser: past disabled, empty-submit alert, +15 nights disabled / +14 enabled, 4-night Lake Villa ₹56,000, cottage clamp to 2 guests, Cloud Suite ₹85,120 + toast text, themed calendar desktop + 360 px, no overflow.
 
-## Stage 8 — Experiences (Should) ☐
+## Stage 8 — Experiences (Should) ☑
 - Pinned horizontal scroll, six `<View>` vignettes inside the main canvas; vertical stack on mobile.
+- Done: custom scissor renderer (`vignettes/Vignettes.tsx`) instead of drei `<View>`; `MainRender` (priority 1) draws the world, vignettes (priority 2) draw into transparent card slots registered in `lib/vignettes.ts`. Runs only while the section is near; off-screen slots skipped; shaders pre-compiled after load.
+- Scenes (`vignettes/scenes.tsx`): spa (cedar slats, basin steam, oil lamp), sunrise yoga (floating deck, breathing figure, rising sun + water streak), boat at dusk (bobbing canoe, bow lantern, ripple rings, shore lanterns), bonfire (flickering flames, GPU sparks, stars), cooking (kadhai steam, grinding pestle, spice bowls), lake walk (camera strolling a path past pines and a boathouse).
+- Hover eases each vignette camera closer; reduced motion freezes each at a chosen still. Progress counter + rule on desktop; painted gradient fallbacks without WebGL.
+- Measured: 139 draw calls/frame mid-track (incl. debug overlay), initial JS 265 KB gzip, no mobile overflow at 390px.
 
 ## Stage 9 — Dining, Getting Here, Voices/Visit, Finale (Must/Should) ☐
 - Dining toggle; SVG map with animated route + season strip; reviews + contact; balcony finale with rising lanterns, magnetic button, footer.
