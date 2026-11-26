@@ -37,7 +37,7 @@ export function Hotspots() {
   }
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-[5]" aria-label="Estate highlights" role="group">
+    <div className="pointer-events-none fixed inset-0 z-[5] overflow-hidden" aria-label="Estate highlights" role="group">
       {site.hotspots.map((h) => {
         const open = active === h.id;
         const cardId = `hotspot-${h.id}`;

@@ -41,3 +41,6 @@ One line per judgment call: decision — why.
 - "Mountain" view steps up to the glass — from mid-room the window head hides everything above ~14°, and the peaks sit at 17–22°.
 - Interior finishes get a faint self-coloured emissive fill — there is no GI or interior point light (a point light would cost every lit material in the scene).
 - ContactShadows render once per settled room (`frames={1}` + key) — they re-render the scene from below, too costly every frame.
+- Night limits enforced with our own `disabled` matchers, not the picker's `min`/`max` — those count days, the brief counts nights.
+- Guest count is derived (`min(requested, capacity)`) rather than clamped in an effect — no cascading render, and the requested count returns when a larger room is picked.
+- Planner room choice writes the shared store — picking a room here also changes the Rooms section interior.

@@ -6,7 +6,7 @@ export function Hero() {
   const s = site.sections.hero;
   return (
     <Section id="hero" className="h-[210svh]">
-      <div className="sticky top-0 flex h-svh flex-col justify-end px-6 pb-14 md:px-12 md:pb-20">
+      <div className="sticky top-0 flex h-svh flex-col justify-end overflow-x-clip px-6 pb-14 md:px-12 md:pb-20">
         <div data-hero-content className="relative">
           {/* Soft dark wash behind the headline so white type holds contrast over bright cloud */}
           <div

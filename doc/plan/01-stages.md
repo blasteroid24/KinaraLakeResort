@@ -69,8 +69,13 @@ Status: ☐ todo · ◐ in progress · ☑ done
 - Rooms panel is a mobile bottom sheet (room switch + name/price always visible; details, view, time expand; inert when collapsed).
 - Verified: Lake / Garden / Mountain views, mid-morph frame, dusk interior with night panel, mobile collapsed sheet + portrait framing, live-region text.
 
-## Stage 7 — Stay Planner (Must) ☐
-- react-day-picker range (1–14 nights), guest stepper, room select, ₹ summary with 12% illustrative tax, demo toast.
+## Stage 7 — Stay Planner (Must) ☑
+- react-day-picker v10 range calendar (2 months ≥760 px, 1 on mobile), Monday start, past disabled; 1–14 nights enforced by dynamic `disabled` matchers (`excludeDisabled`), same-day range treated as check-in only; themed via `.rdp-root.kinara-calendar` vars (day + night).
+- Guest stepper clamped to the room's capacity by derivation (requested count restored when capacity allows). Room radios synced with the Rooms section/store.
+- Live summary: check-in/out, guests, rate × nights, 12% illustrative tax, total via `Intl.NumberFormat('en-IN')`; polite live regions.
+- "Check availability (demo)": validation alert when incomplete; otherwise a front-end-only toast (role=status, auto-dismiss 7 s, ✕).
+- Fixed: horizontal overflow on mobile (hero wash, hotspot layer).
+- Verified in browser: past disabled, empty-submit alert, +15 nights disabled / +14 enabled, 4-night Lake Villa ₹56,000, cottage clamp to 2 guests, Cloud Suite ₹85,120 + toast text, themed calendar desktop + 360 px, no overflow.
 
 ## Stage 8 — Experiences (Should) ☐
 - Pinned horizontal scroll, six `<View>` vignettes inside the main canvas; vertical stack on mobile.
