@@ -24,3 +24,7 @@ One line per judgment call: decision — why.
 - Mountains use smooth-stepped fbm, not ridged noise — ridged crests alias into needles on a ~5-unit terrain grid.
 - Cloud sea dissolves once the camera is below it — "breaks through into clear air"; avoids an overcast ceiling over later sections.
 - Shoreline wobble is a closed-form function mirrored in the water shader — terrain shore and shader shore-lap stay aligned.
+- Loader progress is milestone-based (fonts, scene chunk, `compileAsync`, first frames) and tweened — honest but never jumpy; 10 s safety so nobody is trapped.
+- Text reveals are JS-applied only (GSAP inline styles); nothing is hidden by CSS — no-JS and reduced-motion users get static, visible text.
+- Split text keeps an sr-only copy and marks the animated copy `aria-hidden` — screen readers read whole sentences, not word fragments.
+- Water ripples are directional sines at irrational angles — value-noise gradients showed a visible cell grid at distance.

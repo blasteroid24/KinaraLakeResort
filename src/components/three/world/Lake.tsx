@@ -58,10 +58,18 @@ vec2 waves(vec2 p, float t, float px) {
   g += d1 * cos(dot(p, d1) * 0.55 + t * 0.9) * 0.06 * band(0.55, px);
   g += d2 * cos(dot(p, d2) * 0.9 + t * 1.3) * 0.04 * band(0.9, px);
   g += d3 * cos(dot(p, d3) * 1.7 + t * 1.9) * 0.022 * band(1.7, px);
-  vec2 q = p * 0.35 + vec2(t * 0.08, -t * 0.05);
-  float e = 0.15;
-  float n0 = fbm3(q);
-  g += vec2(fbm3(q + vec2(e, 0.0)) - n0, fbm3(q + vec2(0.0, e)) - n0) / e * 0.06 * band(1.4, px);
+  // Extra directional ripples at irrational angles instead of value noise (whose gradient
+  // shows a cell grid at distance).
+  vec2 d4 = normalize(vec2(-0.83, -0.31));
+  vec2 d5 = normalize(vec2(0.27, -0.96));
+  vec2 d6 = normalize(vec2(-0.61, 0.79));
+  vec2 d7 = normalize(vec2(0.99, 0.13));
+  g += d4 * cos(dot(p, d4) * 2.3 + t * 2.2) * 0.016 * band(2.3, px);
+  g += d5 * cos(dot(p, d5) * 3.1 + t * 2.6) * 0.012 * band(3.1, px);
+  g += d6 * cos(dot(p, d6) * 4.3 + t * 3.1) * 0.009 * band(4.3, px);
+  g += d7 * cos(dot(p, d7) * 5.9 + t * 3.7) * 0.007 * band(5.9, px);
+  // Slow large-scale modulation so the pattern never reads as uniform
+  g *= 0.75 + 0.5 * vnoise(p * 0.02 + t * 0.03);
   return g;
 }
 

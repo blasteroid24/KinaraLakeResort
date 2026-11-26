@@ -35,10 +35,13 @@ Status: ☐ todo · ◐ in progress · ☑ done
 - Verified by screenshot: hero, breakthrough, Edge of Calm, estate, seasons at summer day/dusk/night, monsoon day, winter dawn; 360 px low tier. 15 draw calls, ~165k tris (high).
 - **Carried forward:** estate buildings (Stage 4), hero text reveal + loader UI (Stage 3), calm panel too large on mobile (Stage 3).
 
-## Stage 3 — Hero, loader, Edge of Calm (Must) ☐
-- Water-level loader tied to `gl.compile` + warm-up frames.
-- Text splitter (lines/words, masked reveals).
-- Hero cloud break-through; Edge of Calm word reveal; nav + progress bar.
+## Stage 3 — Hero, loader, Edge of Calm (Must) ☑
+- Water-level loader: hairline fill + rising water, real milestones (fonts → scene chunk → `compileAsync` → 4 rendered frames), 10 s safety, scroll locked until exit; flood-and-dissolve exit. Measured: ready ≈0.8 s, settled hero ≈5.3 s (warm cache, dev).
+- `lib/split.ts`: explicit `[data-line]` lines or measured lines/words; sr-only copy + `aria-hidden` visual copy; re-split on width change.
+- `Reveals`: hero intro after loader (lines 115%→0, eyebrow/CTA fades), on-enter line/fade reveals, Edge of Calm word-by-word scrub, hero copy drifts away during the cloud descent.
+- Polish: hero wash extends past the viewport, nav wash, stronger scrims, water ripples are sine-only (no noise grid), calm panel docks at the bottom on mobile.
+- Verified: loader at 9%, intro timeline sampled, mid-descent, calm word scrub (desktop + 360 px), reduced motion (no split, rail snaps), static export contains the copy.
+- **Carried forward:** reduced-motion cross-fades between static camera views (Stage 10).
 
 ## Stage 4 — Estate (Must) ☐
 - Villas ×3 variants, infinity pool, jetty, boat, pavilions, yoga deck, paths, lanterns, instanced trees with sway.

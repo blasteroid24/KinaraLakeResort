@@ -15,16 +15,16 @@ const DAY_VARS = {
   "--page-fg": "#0f2a28",
   "--page-muted": "rgb(15 42 40 / 0.68)",
   "--page-line": "rgb(15 42 40 / 0.22)",
-  "--scrim": "rgb(238 241 238 / 0.8)",
-  "--scrim-strong": "rgb(238 241 238 / 0.9)",
+  "--scrim": "rgb(238 241 238 / 0.88)",
+  "--scrim-strong": "rgb(238 241 238 / 0.93)",
 };
 const NIGHT_VARS = {
   "--page-bg": "#0c1420",
   "--page-fg": "#f3efe6",
   "--page-muted": "rgb(243 239 230 / 0.74)",
   "--page-line": "rgb(243 239 230 / 0.24)",
-  "--scrim": "rgb(10 18 28 / 0.66)",
-  "--scrim-strong": "rgb(10 18 28 / 0.84)",
+  "--scrim": "rgb(10 18 28 / 0.74)",
+  "--scrim-strong": "rgb(10 18 28 / 0.86)",
 };
 
 /**

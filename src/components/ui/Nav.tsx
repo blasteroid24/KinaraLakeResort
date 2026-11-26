@@ -36,7 +36,12 @@ export function Nav() {
   }, []);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-40 text-[var(--page-fg)] mix-blend-normal">
+    <header className="fixed inset-x-0 top-0 z-40 text-[var(--page-fg)]">
+      {/* Soft wash so the nav stays legible over a busy scene */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-28 bg-gradient-to-b from-[var(--scrim)] via-[var(--scrim)]/60 to-transparent"
+      />
       <a
         href="#main"
         className="label-caps sr-only rounded bg-[var(--page-bg)] px-4 py-2 focus:not-sr-only focus:absolute focus:top-3 focus:left-3"

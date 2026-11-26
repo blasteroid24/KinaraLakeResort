@@ -35,6 +35,14 @@ export function SmoothScroll() {
     });
     setLenis(lenis);
 
+    // Start at the top unless deep-linked, and keep scroll locked until the loader has gone.
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    if (!window.location.hash) window.scrollTo(0, 0);
+    const unsubEntered = experienceStore.subscribe((s, prev) => {
+      if (s.entered && !prev.entered) lenis.start();
+    });
+    if (!experienceStore.getState().entered) lenis.stop();
+
     // Section boundaries in document space. A section "starts" when its top reaches mid-viewport.
     let starts: number[] = [];
     let maxScroll = 1;
@@ -95,6 +103,7 @@ export function SmoothScroll() {
     ScrollTrigger.addEventListener("refresh", measure);
 
     return () => {
+      unsubEntered();
       ro.disconnect();
       ScrollTrigger.removeEventListener("refresh", measure);
       gsap.ticker.remove(tick);

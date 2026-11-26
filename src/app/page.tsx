@@ -1,5 +1,7 @@
 import { SceneRoot } from "@/components/three/SceneRoot";
+import { Loader } from "@/components/ui/Loader";
 import { Nav } from "@/components/ui/Nav";
+import { Reveals } from "@/components/ui/Reveals";
 import { SmoothScroll } from "@/components/ui/SmoothScroll";
 import { resortJsonLd } from "@/lib/jsonld";
 import { Calm } from "@/sections/Calm";
@@ -38,6 +40,8 @@ export default function Home() {
         <Finale />
       </main>
       <div className="grain" aria-hidden />
+      <Reveals />
+      <Loader />
     </>
   );
 }

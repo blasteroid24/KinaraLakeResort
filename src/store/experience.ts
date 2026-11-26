@@ -25,6 +25,8 @@ export interface ExperienceState {
   activeSection: SectionId;
   loaded: number;
   ready: boolean;
+  /** Loader has finished its exit; scroll unlocked, hero intro may play. */
+  entered: boolean;
   activeHotspot: string | null;
 
   setSeason: (s: SeasonId) => void;
@@ -37,6 +39,7 @@ export interface ExperienceState {
   setActiveSection: (s: SectionId) => void;
   setLoaded: (p: number) => void;
   setReady: () => void;
+  setEntered: () => void;
   setActiveHotspot: (id: string | null) => void;
 }
 
@@ -53,6 +56,7 @@ export const experienceStore = createStore<ExperienceState>()((set) => ({
   activeSection: "hero",
   loaded: 0,
   ready: false,
+  entered: false,
   activeHotspot: null,
 
   setSeason: (season) => set({ season }),
@@ -66,6 +70,7 @@ export const experienceStore = createStore<ExperienceState>()((set) => ({
   setActiveSection: (activeSection) => set({ activeSection }),
   setLoaded: (loaded) => set((s) => ({ loaded: Math.max(s.loaded, loaded) })),
   setReady: () => set({ ready: true, loaded: 1 }),
+  setEntered: () => set({ entered: true }),
   setActiveHotspot: (activeHotspot) => set({ activeHotspot }),
 }));
 
