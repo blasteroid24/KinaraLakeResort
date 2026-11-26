@@ -40,7 +40,7 @@ export function Nav() {
       {/* Soft wash so the nav stays legible over a busy scene */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-28 bg-gradient-to-b from-[var(--scrim)] via-[var(--scrim)]/60 to-transparent"
+        className="nav-wash pointer-events-none absolute inset-x-0 top-0 -z-10 h-28"
       />
       <a
         href="#main"

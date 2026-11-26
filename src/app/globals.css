@@ -23,7 +23,7 @@
 :root {
   --page-bg: #eef1ee;
   --page-fg: #0f2a28;
-  --page-muted: rgb(15 42 40 / 0.68);
+  --page-muted: rgb(15 42 40 / 0.72);
   --page-line: rgb(15 42 40 / 0.22);
   --scrim: rgb(238 241 238 / 0.88);
   --scrim-strong: rgb(238 241 238 / 0.93);
@@ -229,3 +229,25 @@ html[data-reduced="true"] .route-reveal { transition: none; stroke-dashoffset: 0
 html[data-reduced="true"] .route-dash,
 html[data-reduced="true"] .map-pulse,
 html[data-reduced="true"] .dish-in { animation: none; }
+
+/* Custom cursor (fine pointers, no reduced motion). Difference blend keeps it visible on
+   both the bright day sky and the night palette. */
+.cursor-layer { position: fixed; inset: 0; z-index: 110; pointer-events: none; mix-blend-mode: difference; }
+.cursor-dot, .cursor-ring { position: absolute; top: 0; left: 0; border-radius: 9999px; will-change: transform; }
+.cursor-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; background: #fff; }
+.cursor-ring { width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 1px solid rgb(255 255 255 / 0.8); }
+.cursor-ripple { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 9999px; border: 1px solid #fff; animation: cursor-ripple 0.7s var(--ease-glide) forwards; }
+@keyframes cursor-ripple { from { transform: scale(0.4); opacity: 0.9; } to { transform: scale(2.4); opacity: 0; } }
+
+/* Nav legibility wash: light by day; denser at night, when light text scrolls under the bar */
+.nav-wash { background-image: linear-gradient(to bottom, var(--scrim) 0%, var(--scrim) 30%, transparent 100%); opacity: 0.85; }
+html[data-night="true"] .nav-wash { height: 8rem; opacity: 1; background-image: linear-gradient(to bottom, var(--scrim-strong) 0%, var(--scrim) 50%, transparent 100%); }
+
+/* No WebGL: a still, painted stand-in for the world — dawn sky, hills, lake */
+html[data-webgl="unavailable"] {
+  background:
+    radial-gradient(120% 60% at 70% 0%, rgb(247 214 182 / 0.55), transparent 60%),
+    linear-gradient(180deg, #e7eeee 0%, #eef1ee 35%, #dfe7e2 60%, #cfdcd8 82%, #bcd0cd 100%) fixed;
+}
+
+

@@ -1,4 +1,5 @@
 import { SceneRoot } from "@/components/three/SceneRoot";
+import { Cursor } from "@/components/ui/Cursor";
 import { Loader } from "@/components/ui/Loader";
 import { Nav } from "@/components/ui/Nav";
 import { Reveals } from "@/components/ui/Reveals";
@@ -42,6 +43,7 @@ export default function Home() {
       <div className="grain" aria-hidden />
       <Reveals />
       <Loader />
+      <Cursor />
     </>
   );
 }

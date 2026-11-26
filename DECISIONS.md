@@ -62,3 +62,19 @@ One line per judgment call: decision — why.
 - Route highlight on hover is decorative only (the list carries all the facts), so it isn't keyboard-reachable.
 - `?debug` now shows only stats + the console handle; rail markers need `?debug=rail` (or `free`).
 - `html[data-reduced]` mirrors the reduced-motion flag (incl. `?reduced`) so CSS animations can honour it too.
+
+## Stage 10
+- Post-processing per tier: high = Bloom + ACES tone mapping + Vignette + SMAA; medium = Bloom + ACES + Vignette; low = plain render. The composer replaces `MainRender` at priority 1, so vignettes still draw on top at priority 2. `?nopost` forces the plain render for A/B.
+- The scene renders into a half-float target (three skips tone mapping there), so bloom sees HDR highlights and ACES is applied once in the chain.
+- Bloom follows `frame.night`: ~8% strength by day (full-strength bloom fogged the bright mist) rising to full at dusk/night with a lower threshold — windows, lanterns, the low sun glow.
+- Bloom uses 5 MIP levels instead of 8: visually the same wide glow, 6 fewer passes; keeps the Experiences peak at 147 draw calls (budget 150) on high.
+- DOF dropped: the rail changes focus distance constantly and a blurred background fought the text panels. Noise stays as the CSS grain layer (free on the GPU).
+- No r3f-perf dependency (React 19 / R3F 9 compatibility uncertain); `?debug=perf` shows an own overlay (fps, peak draw calls incl. post + vignettes, triangles, tier, DPR).
+- Reduced motion: section changes cross-fade. The finished frame is copied into a 2D canvas over the WebGL one (same task, so no `preserveDrawingBuffer`), the camera snaps underneath, the copy fades out over 0.7 s. Opacity only — no movement.
+- Custom cursor (dot + lagging ring + click ripple, difference blend) only for `(hover: hover) and (pointer: fine)` without reduced motion; the ring opens over anything interactive.
+- Nav wash is denser only at night (`html[data-night]`); a uniformly strong wash read as a solid bar by day.
+- Contrast: day muted text 0.68 → 0.72 alpha so it holds 4.5:1 even over a black scene pixel behind the scrim (worst case computed for both palettes). Hero wash darkened (headline ≥ 3:1 over the brightest mist, measured from screenshots); the hero eyebrow sits on its own dark chip.
+- No WebGL: a painted dawn/hill/lake gradient on `html` instead of flat mist.
+- ScrollTrigger positions are refreshed (debounced) whenever body height changes; in the no-WebGL fallback the late lists shifted layout and reveals fired at stale offsets (Experiences heading stayed hidden).
+- `/og.png` is a real 1200×630 render of the dusk balcony with lanterns (UI chrome hidden).
+- A11y: automated axe run wasn't possible here (injecting the CDN script was blocked), so checks were scripted in-page: one h1, no heading skips, no duplicate ids, every control named, labelled navs, canvas aria-hidden, nothing focusable inside hidden regions. Lighthouse run left for Stage 11 on the static build.

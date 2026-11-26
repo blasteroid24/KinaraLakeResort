@@ -13,7 +13,7 @@ const time = { v: 0.45 };
 const DAY_VARS = {
   "--page-bg": "#eef1ee",
   "--page-fg": "#0f2a28",
-  "--page-muted": "rgb(15 42 40 / 0.68)",
+  "--page-muted": "rgb(15 42 40 / 0.72)",
   "--page-line": "rgb(15 42 40 / 0.22)",
   "--scrim": "rgb(238 241 238 / 0.88)",
   "--scrim-strong": "rgb(238 241 238 / 0.93)",

@@ -91,9 +91,20 @@ Status: ☐ todo · ◐ in progress · ☑ done
 - Fixes: finale headline lost its word space ("untilthe") in the splitter → explicit `data-line` lines with a trailing space; rail debug markers moved behind `?debug=rail|free` (they sat on the camera path); footer legibility wash over the balcony deck.
 - Known for Stage 10: nav wash is too light at night when review cards scroll under it.
 
-## Stage 10 — Performance & polish ☐
+## Stage 10 — Performance & polish ☑
 - Tier table enforced; draw-call audit; visibility culling; DOF/bloom tuning; cursor; grain; r3f-perf toggle.
 - Reduced-motion pass; a11y pass (axe/Lighthouse); contrast check per time-of-day.
+- Done: `Effects.tsx` post chain per tier (high Bloom+ACES+Vignette+SMAA, medium Bloom+ACES+Vignette, low none), bloom strength driven by night; `?nopost` A/B. DOF dropped (see DECISIONS).
+- Tiers already enforced per feature (DPR, trees, terrain segments, particles, flat water/no splashes, ContactShadows off on low, lantern counts); PerformanceMonitor downgrades. Culling: vignettes only near Experiences, interiors/shadows only near the villa, lanterns only on the balcony, weather layers skipped at 0.
+- Draw calls (high, peak per frame incl. post + vignettes): estate 46, rooms 60, experiences 147, finale 50. Medium hero 44.
+- `?debug=perf` overlay (fps, calls, tris, tier, DPR) instead of r3f-perf.
+- Custom cursor (dot, ring, ripple) on fine pointers only, off under reduced motion.
+- Reduced motion: section changes cross-fade via a canvas snapshot; verified mid-fade frame, frozen lanterns, vignette stills.
+- No WebGL: painted gradient background; fixed reveals not firing (ScrollTrigger refresh on body resize); verified Estate list + Experiences fallbacks.
+- Contrast: palettes computed worst-case (all ≥ 4.5:1 after muted tweak); hero measured from screenshots (headline ≥ 3:1, eyebrow on a chip). Night nav wash fixed.
+- A11y scripted checks pass (landmarks, headings, names, ids, hidden focus). `/og.png` added (real render).
+- Build: initial JS 266 KB gzip (unchanged).
+- Carried to Stage 11: Lighthouse on the static build; remove create-next-app leftovers in `public/`.
 
 ## Stage 11 — Ship ☐
 - `pnpm build` static export; README (run/build, rail + scroll architecture, tiers, reskinning via `site.ts` + `rail.ts`).

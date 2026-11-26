@@ -11,12 +11,16 @@ import { HotspotProjector } from "./HotspotProjector";
 import { Warmup } from "./Warmup";
 import { World } from "./World";
 import { RailDebug } from "./RailDebug";
-import { MainRender, Vignettes } from "./vignettes/Vignettes";
+import { Vignettes } from "./vignettes/Vignettes";
+import { Effects } from "./Effects";
+import { PerfOverlay } from "./PerfOverlay";
+import { ReducedCrossfade } from "./ReducedCrossfade";
 
 export default function Experience() {
   const tier = useExperience((s) => s.tier);
   const debug = useExperience((s) => s.debug);
-  const railDebug = debug && ["rail", "free"].includes(new URLSearchParams(window.location.search).get("debug") ?? "");
+  const debugMode = debug ? (new URLSearchParams(window.location.search).get("debug") ?? "") : "";
+  const railDebug = ["rail", "free"].includes(debugMode);
 
   return (
     <Canvas
@@ -48,11 +52,13 @@ export default function Experience() {
         <World />
         <Warmup />
       </Suspense>
-      <MainRender />
+      <Effects />
       <Vignettes />
+      <ReducedCrossfade />
       {/* Rail markers only on ?debug=rail|free: they sit on the camera path and fill the view */}
-      {debug && railDebug && <RailDebug />}
-      {debug && process.env.NODE_ENV !== "production" && <Stats className="!top-auto !bottom-0" />}
+      {railDebug && <RailDebug />}
+      {debugMode === "perf" && <PerfOverlay />}
+      {debug && debugMode !== "perf" && process.env.NODE_ENV !== "production" && <Stats className="!top-auto !bottom-0" />}
     </Canvas>
   );
 }

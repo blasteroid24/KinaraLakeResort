@@ -74,7 +74,6 @@ export function SmoothScroll() {
       frame.page = scroll / maxScroll;
       frame.anchor = a;
       frame.railTarget = reduced ? sectionRestRail(sectionIndex) : anchorToRail(a);
-      if (reduced) frame.rail = frame.railTarget;
       frame.scrollTime = anchorToTime(a);
 
       const st = experienceStore.getState();
@@ -97,9 +96,19 @@ export function SmoothScroll() {
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
+    // Layout can change height after load (no-WebGL lists, fonts, sheets): re-measure now and
+    // re-place every ScrollTrigger once it settles, or reveals below would fire at stale offsets.
+    let lastH = document.body.scrollHeight;
+    let refreshTimer = 0;
     const ro = new ResizeObserver(() => {
       measure();
       update(lenis.scroll);
+      const h = document.body.scrollHeight;
+      if (Math.abs(h - lastH) > 2) {
+        lastH = h;
+        window.clearTimeout(refreshTimer);
+        refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 200);
+      }
     });
     ro.observe(document.body);
     ScrollTrigger.addEventListener("refresh", measure);
@@ -107,6 +116,7 @@ export function SmoothScroll() {
     return () => {
       unsubEntered();
       ro.disconnect();
+      window.clearTimeout(refreshTimer);
       ScrollTrigger.removeEventListener("refresh", measure);
       gsap.ticker.remove(tick);
       lenis.destroy();
