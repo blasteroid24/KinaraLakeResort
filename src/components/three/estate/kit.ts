@@ -20,7 +20,19 @@ export type MatKey =
   | "stone"
   | "glass"
   | "window"
-  | "lantern";
+  | "lantern"
+  // interiors
+  | "lining"
+  | "ceiling"
+  | "linen"
+  | "throw"
+  | "rug"
+  | "shade"
+  | "metal"
+  | "ceramic"
+  | "wood"
+  | "cushion"
+  | "ember";
 
 type V3 = [number, number, number];
 

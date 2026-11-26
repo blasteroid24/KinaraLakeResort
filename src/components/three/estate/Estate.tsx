@@ -19,12 +19,13 @@ import { sunDirection } from "../world/sun";
 import { cloudLoft, cottage, heroVilla, jetty, lakeVilla, pavilion, poolDeck, yogaDeck } from "./buildings";
 import { Kit, type MatKey } from "./kit";
 import { Boat } from "./Boat";
+import { Interiors } from "./Interiors";
 import { Lanterns } from "./Lanterns";
 import { Paths } from "./Paths";
 
 const WARM = new Color("#ffb45e");
 
-function makeMaterials(): Record<MatKey, Material> {
+function makeMaterials(): Partial<Record<MatKey, Material>> {
   const std = (color: string, roughness = 0.85, extra: Partial<MeshStandardMaterial> = {}) =>
     Object.assign(new MeshStandardMaterial({ color, roughness, metalness: 0, flatShading: true }), extra);
   return {
@@ -39,7 +40,7 @@ function makeMaterials(): Record<MatKey, Material> {
       roughness: 0.08,
       metalness: 0.1,
       transparent: true,
-      opacity: 0.28,
+      opacity: 0.18,
       depthWrite: false,
       side: DoubleSide,
       emissive: WARM,
@@ -110,7 +111,7 @@ export function Estate() {
     const geos = k.build();
     const mats = makeMaterials();
     return {
-      meshes: [...geos].map(([key, geometry]) => ({ key, geometry, material: mats[key] })),
+      meshes: [...geos].map(([key, geometry]) => ({ key, geometry, material: mats[key]! })),
       materials: mats,
       pool: p,
     };
@@ -169,6 +170,7 @@ export function Estate() {
       <Paths />
       <Lanterns />
       <Boat />
+      <Interiors />
     </group>
   );
 }

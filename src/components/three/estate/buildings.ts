@@ -20,7 +20,17 @@ function groundRange(x: number, z: number, w: number, d: number, rotY: number) {
  * Lake villa on stilts: glass front facing the lake (local −z), deck over the water,
  * pitched slate roof. The hero instance's interior volume is x ±w/2, z ±d/2, y floor..floor+H.
  */
-export function lakeVilla(k: Kit, x: number, z: number, floorY: number, w: number, d: number, H: number, rotY: number) {
+export function lakeVilla(
+  k: Kit,
+  x: number,
+  z: number,
+  floorY: number,
+  w: number,
+  d: number,
+  H: number,
+  rotY: number,
+  eastWindow = false,
+) {
   k.frame([x, 0, z], rotY, () => {
     const deckD = 4;
     // Stilts under the house and deck
@@ -35,9 +45,39 @@ export function lakeVilla(k: Kit, x: number, z: number, floorY: number, w: numbe
     // Walls: timber sides and back, full glass front
     const t = 0.22;
     k.box("timber", [t, H, d], [-w / 2 + t / 2, floorY + H / 2, 0]);
-    k.box("timber", [t, H, d], [w / 2 - t / 2, floorY + H / 2, 0]);
-    k.box("timber", [w, H, t], [0, floorY + H / 2, d / 2 - t / 2]);
-    k.box("window", [1.2, 2.4, 0.05], [w / 2 - 2.2, floorY + 1.5, d / 2 + 0.01]); // back door glow
+    if (eastWindow) {
+      // East wall with a large garden window (local z −4.2..1.4), solid toward the back
+      const wz0 = -d / 2 + 0.8;
+      const wz1 = 1.4;
+      const sill = 0.9;
+      const head = H - 0.5;
+      k.box("timber", [t, H, d / 2 - wz1], [w / 2 - t / 2, floorY + H / 2, (wz1 + d / 2) / 2]);
+      k.box("timber", [t, H, wz0 + d / 2], [w / 2 - t / 2, floorY + H / 2, (wz0 - d / 2) / 2]);
+      k.box("timber", [t, sill, wz1 - wz0], [w / 2 - t / 2, floorY + sill / 2, (wz0 + wz1) / 2]);
+      k.box("timber", [t, H - head, wz1 - wz0], [w / 2 - t / 2, floorY + (head + H) / 2, (wz0 + wz1) / 2]);
+      k.box("glass", [0.06, head - sill, wz1 - wz0], [w / 2 - t / 2, floorY + (sill + head) / 2, (wz0 + wz1) / 2]);
+      k.post("timberDark", w / 2 - t / 2, (wz0 + wz1) / 2, floorY + sill, floorY + head, 0.12);
+    } else {
+      k.box("timber", [t, H, d], [w / 2 - t / 2, floorY + H / 2, 0]);
+    }
+    if (eastWindow) {
+      // Hero villa: picture window in the back wall onto the estate garden (local x −0.6..3.4)
+      const x0 = -0.6;
+      const x1 = 3.4;
+      const sill = 0.8;
+      const head = H - 0.45;
+      const zb = d / 2 - t / 2;
+      k.box("timber", [x0 + w / 2, H, t], [(x0 - w / 2) / 2, floorY + H / 2, zb]);
+      k.box("timber", [w / 2 - x1, H, t], [(x1 + w / 2) / 2, floorY + H / 2, zb]);
+      k.box("timber", [x1 - x0, sill, t], [(x0 + x1) / 2, floorY + sill / 2, zb]);
+      k.box("timber", [x1 - x0, H - head, t], [(x0 + x1) / 2, floorY + (head + H) / 2, zb]);
+      k.box("glass", [x1 - x0, head - sill, 0.06], [(x0 + x1) / 2, floorY + (sill + head) / 2, zb]);
+      k.post("timberDark", (x0 + x1) / 2, zb, floorY + sill, floorY + head, 0.12);
+      k.box("window", [1.1, 2.3, 0.05], [-3.2, floorY + 1.4, d / 2 + 0.01]); // back door glow
+    } else {
+      k.box("timber", [w, H, t], [0, floorY + H / 2, d / 2 - t / 2]);
+      k.box("window", [1.2, 2.4, 0.05], [w / 2 - 2.2, floorY + 1.5, d / 2 + 0.01]); // back door glow
+    }
     k.box("glass", [w - 0.4, H - 0.3, 0.06], [0, floorY + H / 2, -d / 2 + 0.15]);
     // Mullions and frame
     for (let i = 0; i <= 4; i++) k.post("timberDark", -w / 2 + 0.2 + ((w - 0.4) * i) / 4, -d / 2 + 0.12, floorY, floorY + H, 0.14);
@@ -45,7 +85,7 @@ export function lakeVilla(k: Kit, x: number, z: number, floorY: number, w: numbe
     k.box("timberDark", [w, 0.16, 0.2], [0, floorY + 0.08, -d / 2 + 0.12]);
     // Side clerestory glow
     k.box("window", [0.05, 0.6, d * 0.6], [-w / 2 - 0.01, floorY + H - 0.6, 0]);
-    k.box("window", [0.05, 0.6, d * 0.6], [w / 2 + 0.01, floorY + H - 0.6, 0]);
+    if (!eastWindow) k.box("window", [0.05, 0.6, d * 0.6], [w / 2 + 0.01, floorY + H - 0.6, 0]);
     // Roof: ridge along x
     k.roof("roofSlate", w, d, floorY + H, 0.36, 0.9, "timber");
     // Deck lanterns
@@ -176,5 +216,5 @@ export function yogaDeck(k: Kit) {
 
 export function heroVilla(k: Kit) {
   const v = HERO_VILLA;
-  lakeVilla(k, v.x, v.z, v.floorY, v.width, v.depth, v.wallH, 0);
+  lakeVilla(k, v.x, v.z, v.floorY, v.width, v.depth, v.wallH, 0, true);
 }

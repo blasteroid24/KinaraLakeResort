@@ -36,3 +36,8 @@ One line per judgment call: decision — why.
 - Rain and leaves are discarded inside the hero villa volume — the camera spends the Rooms section indoors.
 - Portrait screens use `setViewOffset` (16% down) plus a modest FOV boost — the rail is authored for landscape; this keeps subjects above bottom-docked panels without a second set of waypoints.
 - Mobile seasons sheet starts collapsed — the scene is the point of this section; the time slider is one tap away.
+- All three room interiors live inside the hero Lake Villa (not three separate buildings) — keeps the single continuous camera flight; the window still shows the live scene. Deviation from the revised prompt's "real villa location" note.
+- "Garden" window view looks through a new back picture window to the south grounds — the east window faced the neighbouring villa's roof.
+- "Mountain" view steps up to the glass — from mid-room the window head hides everything above ~14°, and the peaks sit at 17–22°.
+- Interior finishes get a faint self-coloured emissive fill — there is no GI or interior point light (a point light would cost every lit material in the scene).
+- ContactShadows render once per settled room (`frames={1}` + key) — they re-render the scene from below, too costly every frame.

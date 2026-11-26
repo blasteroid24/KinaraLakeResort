@@ -60,9 +60,14 @@ Status: ☐ todo · ◐ in progress · ☑ done
 - Fixed: stale value in slider key handler (two presses only moved one step).
 - Verified: monsoon rain, winter leaves + dust, summer night fireflies + lantern pooling, mobile sheet collapsed/expanded + inert, override flow.
 
-## Stage 6 — Rooms (Must) ☐
-- Three interiors at real villa positions; morph/cross-fade on switch.
-- View toggle swings look-at; HTML panel; aria-live summary.
+## Stage 6 — Rooms (Must) ☑
+- Three interiors (`roomLayouts.ts`) built in the hero villa's local frame: bed + pillows + throw, bedside lamps, rug, desk + chair, pendant, balcony door, wall/ceiling lining; signature pieces — cottage window seat, villa soaking tub + daybed, suite fireplace + loft beams + daybed.
+- Switching rooms: finishes blend palette colours; furniture sets squash into the floor / rise (scale-y about floor), outgoing faster than incoming. Faint emissive "bounce" fill + lamp glow that warms at dusk.
+- Window views blend the camera only inside the room segment: Lake (diagonal across the bed to the glass), Garden (new back picture window onto the grounds), Mountain (stepped up to the glass, pitched to the peaks). Portrait gets its own lake framing.
+- Hero villa gained an east window and a back picture window; glass tint lightened.
+- ContactShadows on room floor + deck, `frames={1}`, re-rendered when a room settles; off on low tier; mounted only near the villa.
+- Rooms panel is a mobile bottom sheet (room switch + name/price always visible; details, view, time expand; inert when collapsed).
+- Verified: Lake / Garden / Mountain views, mid-morph frame, dusk interior with night panel, mobile collapsed sheet + portrait framing, live-region text.
 
 ## Stage 7 — Stay Planner (Must) ☐
 - react-day-picker range (1–14 nights), guest stepper, room select, ₹ summary with 12% illustrative tax, demo toast.

@@ -245,7 +245,7 @@ export function Weather() {
       rain: off ? 0 : atmo.rain,
       leaves: off ? 0 : atmo.leaves * 0.9,
       fireflies: off ? 0 : atmo.fireflies * night,
-      dust: off ? 0 : (1 - atmo.rain) * atmo.envIntensity * 0.5,
+      dust: off ? 0 : (1 - atmo.rain) * atmo.envIntensity * 0.35,
     };
     for (const [key, mesh] of Object.entries(layers)) {
       const u = (mesh.material as ShaderMaterial).uniforms;

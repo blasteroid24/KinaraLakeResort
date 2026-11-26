@@ -67,8 +67,8 @@ export const waypoints: Waypoint[] = [
   // Rooms — swoop down over the estate and in through the back of the Lake Villa, facing the lake.
   { id: "villa-approach", section: "rooms", at: 0.1, pos: [10, 30, 112], look: [0, 5, 40] },
   { id: "villa-back-in", section: "rooms", at: 0.22, pos: [4, 8.5, 74], look: [-1, 5.4, 50] },
-  { id: "room", section: "rooms", at: 0.32, pos: [3.4, 5.8, 64.2], look: [-2, 5.1, 56] },
-  { id: "room-hold", section: "rooms", at: 0.95, pos: [3.2, 5.8, 64.4], look: [-2.2, 5.1, 56] },
+  { id: "room", section: "rooms", at: 0.32, pos: [3.4, 5.8, 64.2], look: [-2, 5.1, 56], fov: 56 },
+  { id: "room-hold", section: "rooms", at: 0.95, pos: [3.2, 5.8, 64.4], look: [-2.2, 5.1, 56], fov: 56 },
 
   // Content drift — out through the window and along the western shore at golden hour.
   { id: "shore-out", section: "planner", at: 0.5, pos: [-8, 9, 46], look: [-40, 4, 10] },
