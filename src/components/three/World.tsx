@@ -13,6 +13,7 @@ import { Silhouettes } from "./world/Silhouettes";
 import { Sky } from "./world/Sky";
 import { Terrain } from "./world/Terrain";
 import { Weather } from "./world/Weather";
+import { SkyLanterns } from "./world/SkyLanterns";
 
 export function World() {
   const tier = useExperience((s) => s.tier);
@@ -29,6 +30,7 @@ export function World() {
       <Forest />
       <Estate />
       <CloudSea />
+      <SkyLanterns />
       {/* Puffs around the descent path so passing through the deck feels volumetric */}
       <Billboards
         kind="cloud"

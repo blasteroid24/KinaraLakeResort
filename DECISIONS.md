@@ -53,3 +53,12 @@ One line per judgment call: decision — why.
 - Particles use a seeded PRNG (React purity lint + stable layouts across reloads).
 - Tailwind v4 `scale-x-*` uses the CSS `scale` property, which composes with inline `transform`; the progress rule sets its initial `scaleX(0)` inline instead.
 - Experiences heading gets a scrim panel; it was illegible over the forest.
+
+## Stage 9
+- Sky lanterns are a shader-only stream (no CPU per-lantern updates): release stagger ≈ lifetime so the sky stays evenly filled however long you linger; a single "wave" emptied the sky after ~40 s.
+- Lanterns start on the balcony (finale local > 0.2), not on time of day, so the moment is tied to arriving at the end of the story.
+- Balcony view tilted up toward the sky (look y 8 → 17, fov 50): the lanterns need somewhere to rise.
+- "Best time to visit" strip became a control (buttons with aria-pressed) — the brief says it reflects the season control; letting it drive it too is cheap and makes the map section feel alive.
+- Route highlight on hover is decorative only (the list carries all the facts), so it isn't keyboard-reachable.
+- `?debug` now shows only stats + the console handle; rail markers need `?debug=rail` (or `free`).
+- `html[data-reduced]` mirrors the reduced-motion flag (incl. `?reduced`) so CSS animations can honour it too.

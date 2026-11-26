@@ -5,7 +5,7 @@ import { useEffect, useMemo } from "react";
 import { waypoints } from "@/data/rail";
 import { lookCurve, positionCurve } from "@/lib/rail";
 
-/** `?debug` — draws both splines and labelled waypoints. `?debug=free` adds orbit controls. */
+/** `?debug=rail` — draws both splines and labelled waypoints. `?debug=free` adds orbit controls. */
 export function RailDebug() {
   const posPts = useMemo(() => positionCurve.getPoints(600), []);
   const lookPts = useMemo(() => lookCurve.getPoints(600), []);

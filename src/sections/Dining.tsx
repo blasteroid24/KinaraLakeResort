@@ -20,9 +20,10 @@ export function Dining() {
         <p className="text-muted mb-8">{s.body}</p>
         <SegmentedControl label="Menu" size="sm" options={site.meals} value={meal} onChange={setMeal} />
         <p className="label-caps text-muted mt-4">Served {hours}</p>
-        <ul className="mt-6 divide-y divide-[var(--page-line)]" aria-live="polite">
-          {site.dining[meal].map((d) => (
-            <li key={d.name} className="py-4">
+        {/* Keyed by meal so the new menu rises in, dish by dish */}
+        <ul key={meal} className="mt-6 divide-y divide-[var(--page-line)]" aria-live="polite">
+          {site.dining[meal].map((d, i) => (
+            <li key={d.name} className="dish-in py-4" style={{ animationDelay: `${i * 90}ms` }}>
               <p className="text-display text-xl">{d.name}</p>
               <p className="text-muted text-sm">{d.note}</p>
             </li>

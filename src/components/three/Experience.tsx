@@ -16,6 +16,7 @@ import { MainRender, Vignettes } from "./vignettes/Vignettes";
 export default function Experience() {
   const tier = useExperience((s) => s.tier);
   const debug = useExperience((s) => s.debug);
+  const railDebug = debug && ["rail", "free"].includes(new URLSearchParams(window.location.search).get("debug") ?? "");
 
   return (
     <Canvas
@@ -49,7 +50,8 @@ export default function Experience() {
       </Suspense>
       <MainRender />
       <Vignettes />
-      {debug && <RailDebug />}
+      {/* Rail markers only on ?debug=rail|free: they sit on the camera path and fill the view */}
+      {debug && railDebug && <RailDebug />}
       {debug && process.env.NODE_ENV !== "production" && <Stats className="!top-auto !bottom-0" />}
     </Canvas>
   );

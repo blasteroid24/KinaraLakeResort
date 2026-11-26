@@ -80,7 +80,7 @@ export const waypoints: Waypoint[] = [
 
   // Finale — through the villa and out onto its balcony at dusk.
   { id: "villa-back", section: "finale", at: 0.35, pos: [1.6, 5.9, 64.8], look: [0, 5.6, 52] },
-  { id: "balcony", section: "finale", at: 0.8, pos: [0, 5.75, 53.6], look: [0, 8, -60] },
+  { id: "balcony", section: "finale", at: 0.8, pos: [0, 5.75, 53.6], look: [0, 17, -60], fov: 50 },
 ];
 
 /** Hotspot visibility window (estate section local progress). */

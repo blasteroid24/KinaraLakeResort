@@ -84,8 +84,12 @@ Status: ☐ todo · ◐ in progress · ☑ done
 - Hover eases each vignette camera closer; reduced motion freezes each at a chosen still. Progress counter + rule on desktop; painted gradient fallbacks without WebGL.
 - Measured: 139 draw calls/frame mid-track (incl. debug overlay), initial JS 265 KB gzip, no mobile overflow at 390px.
 
-## Stage 9 — Dining, Getting Here, Voices/Visit, Finale (Must/Should) ☐
+## Stage 9 — Dining, Getting Here, Voices/Visit, Finale (Must/Should) ☑
 - Dining toggle; SVG map with animated route + season strip; reviews + contact; balcony finale with rising lanterns, magnetic button, footer.
+- Done: dishes rise in dish-by-dish on menu change; map routes draw on (mask + pathLength) when scrolled into view, then dashes travel; hovering a route row highlights it; the "best time" strip is now buttons that set the season (3D world follows, synced with the Seasons control).
+- Finale: `world/SkyLanterns.tsx` — 56/36/18 (tier) paper lanterns + additive halos, 2 draw calls, all motion in the vertex shader; released once the camera is on the balcony, a continuous stream (releases spread over the 30 s life), withdrawn on scroll-up, a frozen mid-flight still under reduced motion. Balcony view tilted up (look y 17, fov 50) so the lanterns have sky to rise into.
+- Fixes: finale headline lost its word space ("untilthe") in the splitter → explicit `data-line` lines with a trailing space; rail debug markers moved behind `?debug=rail|free` (they sat on the camera path); footer legibility wash over the balcony deck.
+- Known for Stage 10: nav wash is too light at night when review cards scroll under it.
 
 ## Stage 10 — Performance & polish ☐
 - Tier table enforced; draw-call audit; visibility culling; DOF/bloom tuning; cursor; grain; r3f-perf toggle.

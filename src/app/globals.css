@@ -213,3 +213,19 @@ html[data-night="true"] .kinara-calendar .rdp-range_end .rdp-day_button { color:
 }
 .toast-in { animation: toast-in 0.8s var(--ease-glide) both; }
 @keyframes toast-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* Dining: dishes rise in when the menu changes */
+.dish-in { animation: toast-in 0.7s var(--ease-glide) both; }
+
+/* Getting here: routes draw on (mask), then the dashes travel */
+.route-reveal { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 2.4s var(--ease-glide); }
+[data-drawn="true"] .route-reveal { stroke-dashoffset: 0; }
+.route-line { transition: stroke-width 0.5s var(--ease-glide), opacity 0.5s var(--ease-glide); }
+@media (prefers-reduced-motion: reduce) {
+  .route-reveal { transition: none; stroke-dashoffset: 0; }
+  .route-dash, .map-pulse, .dish-in { animation: none; }
+}
+html[data-reduced="true"] .route-reveal { transition: none; stroke-dashoffset: 0; }
+html[data-reduced="true"] .route-dash,
+html[data-reduced="true"] .map-pulse,
+html[data-reduced="true"] .dish-in { animation: none; }

@@ -22,6 +22,7 @@ export function SmoothScroll() {
     const reduced =
       params.has("reduced") || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     experienceStore.setState({ reducedMotion: reduced, debug: params.has("debug") });
+    document.documentElement.dataset.reduced = String(reduced);
     if (params.has("debug")) {
       // Dev handle for tuning from the console: __kinara.store.getState().setSeason("winter")
       (window as unknown as { __kinara: unknown }).__kinara = { store: experienceStore, frame };
