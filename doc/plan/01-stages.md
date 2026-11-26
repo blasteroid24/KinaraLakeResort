@@ -106,5 +106,7 @@ Status: ☐ todo · ◐ in progress · ☑ done
 - Build: initial JS 266 KB gzip (unchanged).
 - Carried to Stage 11: Lighthouse on the static build; remove create-next-app leftovers in `public/`.
 
-## Stage 11 — Ship ☐
+## Stage 11 — Ship ☑
 - `pnpm build` static export; README (run/build, rail + scroll architecture, tiers, reskinning via `site.ts` + `rail.ts`).
+- Done: README rewritten; create-next-app SVGs removed from `public/`; non-indexed geometry warnings silenced.
+- Load measured on the static build in Chromium (Slow 4G-like network, 4× CPU) in place of Lighthouse, which could not be installed: FCP/LCP 1.67 s, CLS 0, TBT ≈ 1.3 s (scene generation behind the loader). Initial JS 265 KB gzip.

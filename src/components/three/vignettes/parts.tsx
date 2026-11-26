@@ -225,7 +225,7 @@ export function hullGeometry(length: number, beam: number, depth: number) {
     p.setXYZ(i, x * length, p.getY(i) * depth * 2 * pinch, p.getZ(i) * beam * pinch);
   }
   g.computeVertexNormals();
-  return g.toNonIndexed();
+  return g.index ? g.toNonIndexed() : g;
 }
 
 /** Deterministic PRNG so vignette layouts are stable between reloads. */

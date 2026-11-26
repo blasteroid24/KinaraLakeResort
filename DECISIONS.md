@@ -78,3 +78,10 @@ One line per judgment call: decision — why.
 - ScrollTrigger positions are refreshed (debounced) whenever body height changes; in the no-WebGL fallback the late lists shifted layout and reveals fired at stale offsets (Experiences heading stayed hidden).
 - `/og.png` is a real 1200×630 render of the dusk balcony with lanterns (UI chrome hidden).
 - A11y: automated axe run wasn't possible here (injecting the CDN script was blocked), so checks were scripted in-page: one h1, no heading skips, no duplicate ids, every control named, labelled navs, canvas aria-hidden, nothing focusable inside hidden regions. Lighthouse run left for Stage 11 on the static build.
+
+## Stage 11
+
+- **Lighthouse replaced by a scripted measurement.** The Lighthouse CLI is not installed and downloading it was not permitted in this session. Measured the static export instead in Chromium via CDP with Lighthouse-like mobile throttling (150 ms latency, 1.6 Mbps, 4× CPU): FCP = LCP 1.67 s (the hero headline), CLS 0, TBT ≈ 1.3 s. The blocking time is terrain, forest and scene generation plus shader compile, all while the intro loader is up; moving terrain generation to a worker is the next lever if a real Lighthouse score matters. Run `npx lighthouse` against a deployed URL before launch.
+- **Remaining console warning** is `THREE.Clock` deprecation from inside @react-three/fiber; it clears when R3F moves to `THREE.Timer`. Our own `toNonIndexed()` calls are now guarded.
+- **create-next-app leftovers** (`file/globe/next/vercel/window.svg`) removed; nothing referenced them.
+- **README** documents run/build, URL flags, the scroll → anchor → rail pipeline, render priorities, tiers, fallbacks and the reskin path (`site.ts`, `rail.ts`, `estate.ts`).

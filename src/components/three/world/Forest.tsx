@@ -31,7 +31,7 @@ import { useExperience } from "@/store/experience";
 function tag(g: BufferGeometry, foliage: number) {
   const n = g.attributes.position.count;
   g.setAttribute("aLeaf", new BufferAttribute(new Float32Array(n).fill(foliage), 1));
-  return g.toNonIndexed();
+  return g.index ? g.toNonIndexed() : g;
 }
 
 function pineGeometry() {
