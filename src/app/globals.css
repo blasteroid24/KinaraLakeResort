@@ -111,7 +111,7 @@ body {
   inset: 0;
   z-index: 60;
   opacity: 0.34;
-  background-image: url("/textures/grain.png");
+  background-image: url("/textures/grain.webp");
   background-repeat: repeat;
   background-size: 128px 128px;
 }
@@ -247,8 +247,9 @@ html[data-night="true"] .nav-wash { height: 8rem; opacity: 1; background-image: 
 @media (prefers-reduced-motion: reduce) { .sound-bars[data-active="true"] > span { animation: none; height: 8px; } }
 html[data-reduced="true"] .sound-bars[data-active="true"] > span { animation: none; height: 8px; }
 
-/* No WebGL: a still, painted stand-in for the world — dawn sky, hills, lake */
-html[data-webgl="unavailable"] {
+/* No WebGL, or scene still loading: a still, painted stand-in for the world — dawn sky, hills, lake */
+html[data-webgl="unavailable"],
+html[data-webgl="ok"] {
   background:
     radial-gradient(120% 60% at 70% 0%, rgb(247 214 182 / 0.55), transparent 60%),
     linear-gradient(180deg, #e7eeee 0%, #eef1ee 35%, #dfe7e2 60%, #cfdcd8 82%, #bcd0cd 100%) fixed;

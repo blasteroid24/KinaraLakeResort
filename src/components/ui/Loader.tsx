@@ -28,7 +28,7 @@ export function Loader() {
     experienceStore.getState().setLoaded(0.08);
     document.fonts?.ready.then(() => experienceStore.getState().setLoaded(0.25));
     // Never trap the visitor behind a loader.
-    const safety = window.setTimeout(() => experienceStore.getState().setReady(), 10000);
+    const safety = window.setTimeout(() => experienceStore.getState().setReady(), 6000);
     return () => window.clearTimeout(safety);
   }, []);
 
@@ -46,8 +46,9 @@ export function Loader() {
       if (exiting.current) return;
       exiting.current = true;
       const reduced = experienceStore.getState().reducedMotion;
+      const enter = () => experienceStore.getState().setEntered();
       const done = () => {
-        experienceStore.getState().setEntered();
+        enter();
         setGone(true);
       };
       if (reduced) {
@@ -56,14 +57,16 @@ export function Loader() {
       }
       gsap
         .timeline({ onComplete: done })
-        .to(water.current, { scaleY: 2.05, duration: 1.4, ease: "power2.inOut" })
-        .to("[data-loader-content]", { opacity: 0, y: -12, duration: 0.8, ease: "power2.inOut" }, 0)
-        .to(root.current, { opacity: 0, duration: 1.1, ease: "power1.inOut" }, 0.55);
+        .to(water.current, { scaleY: 2.05, duration: 0.8, ease: "power2.inOut" })
+        .to("[data-loader-content]", { opacity: 0, y: -12, duration: 0.45, ease: "power2.inOut" }, 0)
+        .to(root.current, { opacity: 0, duration: 0.65, ease: "power1.inOut" }, 0.25)
+        // Unlock scrolling as the dissolve starts rather than when it ends.
+        .call(enter, undefined, 0.3);
     };
 
     const tween = gsap.to(shown.current, {
       v: ready ? 1 : loaded,
-      duration: ready ? 0.7 : 0.9,
+      duration: ready ? 0.3 : 0.9,
       ease: "power2.out",
       onUpdate: render,
       onComplete: () => {

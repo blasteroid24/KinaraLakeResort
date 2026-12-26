@@ -1,37 +1,34 @@
-import { BufferAttribute, BufferGeometry, Matrix4, Mesh, Object3D } from "three";
+import { BufferAttribute, BufferGeometry, InterleavedBufferAttribute, Matrix4, Mesh, Object3D } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
-/** Converts any quantized/typed attribute (from Meshopt / KHR_mesh_quantization) into plain Float32. */
-function toFloat32Attribute(attr: BufferAttribute): BufferAttribute {
-  if (attr.array instanceof Float32Array && !attr.normalized) return attr;
-  const itemSize = attr.itemSize;
-  const count = attr.count;
+type AnyAttribute = BufferAttribute | InterleavedBufferAttribute;
+
+/** Copies a quantized and/or interleaved attribute (meshopt, KHR_mesh_quantization) into plain Float32. */
+function toFloat32(attr: AnyAttribute): BufferAttribute {
+  const { itemSize, count, normalized } = attr;
+  const interleaved = attr instanceof InterleavedBufferAttribute;
+  const src = interleaved ? attr.data.array : attr.array;
+  const stride = interleaved ? attr.data.stride : itemSize;
+  const offset = interleaved ? attr.offset : 0;
+  const scale = !normalized || src instanceof Float32Array ? 1 : 1 / (2 ** (src.BYTES_PER_ELEMENT * 8 - (isSigned(src) ? 1 : 0)) - 1);
   const out = new Float32Array(count * itemSize);
-  for (let i = 0; i < count; i++) {
-    out[i * itemSize] = attr.getX(i);
-    if (itemSize >= 2) out[i * itemSize + 1] = attr.getY(i);
-    if (itemSize >= 3) out[i * itemSize + 2] = attr.getZ(i);
-    if (itemSize >= 4) out[i * itemSize + 3] = attr.getW(i);
+  for (let i = 0, o = 0; i < count; i++) {
+    const base = i * stride + offset;
+    for (let k = 0; k < itemSize; k++) out[o++] = Math.max(src[base + k] * scale, scale === 1 ? -Infinity : -1);
   }
   return new BufferAttribute(out, itemSize, false);
 }
 
-/**
- * Extracts and normalizes a BufferGeometry for safe merging across GLB primitives:
- * non-indexed, dequantized to Float32, keeping only position/normal/uv attributes.
- */
+const isSigned = (a: ArrayLike<number>) => a instanceof Int8Array || a instanceof Int16Array || a instanceof Int32Array;
+
+/** Position/normal/uv as Float32 in world space. Keeps the index, so shared vertices stay shared. */
 function normalizeGeo(src: BufferGeometry, matrix: Matrix4): BufferGeometry {
-  const g = src.index ? src.toNonIndexed() : src.clone();
-  for (const attr of Object.keys(g.attributes)) {
-    if (attr !== "position" && attr !== "normal" && attr !== "uv") {
-      g.deleteAttribute(attr);
-    } else {
-      const a = g.getAttribute(attr);
-      if (a instanceof BufferAttribute && (!(a.array instanceof Float32Array) || a.normalized)) {
-        g.setAttribute(attr, toFloat32Attribute(a));
-      }
-    }
+  const g = new BufferGeometry();
+  for (const name of ["position", "normal", "uv"]) {
+    const attr = src.getAttribute(name) as AnyAttribute | undefined;
+    if (attr) g.setAttribute(name, toFloat32(attr));
   }
+  if (src.index) g.setIndex(src.index);
   g.applyMatrix4(matrix);
   if (!g.attributes.normal) g.computeVertexNormals();
   return g;
@@ -73,7 +70,9 @@ export function mergeGltfPlacements(
     if (!hasAllUv) {
       for (const g of list) g.deleteAttribute("uv");
     }
-    const merged = mergeGeometries(list, false);
+    // mergeGeometries needs all parts indexed, or none.
+    const parts = list.every((g) => g.index) ? list : list.map((g) => (g.index ? g.toNonIndexed() : g));
+    const merged = mergeGeometries(parts, false);
     if (merged) {
       merged.computeBoundingSphere();
       out.set(matName, merged);

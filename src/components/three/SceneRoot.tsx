@@ -2,7 +2,8 @@
 
 import dynamic from "next/dynamic";
 import { Component, useEffect, type ReactNode } from "react";
-import { detectTier, hasWebGL } from "@/lib/quality";
+import { initAssets, preloadCore } from "@/lib/assets";
+import { detectTier, hasWebGL, postMode } from "@/lib/quality";
 import { experienceStore, useExperience } from "@/store/experience";
 
 const Experience = dynamic(() => import("./Experience"), { ssr: false });
@@ -24,11 +25,18 @@ class SceneErrorBoundary extends Component<{ children: ReactNode }, { failed: bo
 /** Mounts the single persistent canvas, or nothing when WebGL is unavailable (HTML fallback takes over). */
 export function SceneRoot() {
   const webgl = useExperience((s) => s.webgl);
-  const ready = useExperience((s) => s.ready);
+  const ready = useExperience((s) => s.sceneReady);
 
   useEffect(() => {
     const ok = hasWebGL();
-    experienceStore.setState({ webgl: ok ? "ok" : "unavailable", tier: ok ? detectTier() : "low" });
+    const tier = ok ? detectTier() : "low";
+    if (ok) {
+      // Start the opening shot's downloads now, alongside the scene code rather than after it.
+      initAssets(tier);
+      preloadCore();
+      if (postMode(tier) !== "none") void import("./Effects");
+    }
+    experienceStore.setState({ webgl: ok ? "ok" : "unavailable", tier });
     if (!ok) experienceStore.getState().setReady();
   }, []);
 

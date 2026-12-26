@@ -63,7 +63,7 @@ export function ExperienceTrack() {
           >
             <div className="relative aspect-[4/3] overflow-hidden bg-[#14201f] ring-1 ring-[var(--page-line)] ring-inset">
               <Image
-                src={`/images/experiences/${e.id}.jpg`}
+                src={`/images/experiences/${e.id}.webp`}
                 alt={`${e.title} at Kinara Lake Resort`}
                 width={800}
                 height={600}

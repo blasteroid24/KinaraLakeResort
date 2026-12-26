@@ -83,5 +83,9 @@ export const TIER = {
   },
 } as const;
 
+/** Post-processing mode for a tier; `?nopost` forces the plain render for A/B comparison. */
+export const postMode = (t: QualityTier): "full" | "lite" | "none" =>
+  new URLSearchParams(window.location.search).has("nopost") ? "none" : TIER[t].post;
+
 export const downgrade = (t: QualityTier): QualityTier =>
   t === "high" ? "medium" : "low";

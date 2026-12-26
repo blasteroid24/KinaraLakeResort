@@ -8,18 +8,15 @@ import {
   Frustum,
   HalfFloatType,
   LinearFilter,
-  LinearMipmapLinearFilter,
   Matrix4,
   Mesh,
   NoColorSpace,
   PerspectiveCamera,
   Plane,
   PlaneGeometry,
-  RepeatWrapping,
   RGBAFormat,
   ShaderMaterial,
   Sphere,
-  TextureLoader,
   UniformsLib,
   UniformsUtils,
   UnsignedByteType,
@@ -31,6 +28,8 @@ import {
 import { atmo } from "@/lib/atmosphere";
 import { LAKE } from "@/lib/terrain";
 import { glslNoise } from "@/shaders/noise";
+import { fetchPacked, trackPending } from "@/lib/assets";
+import { loadTexture } from "@/lib/textures";
 import { useExperience } from "@/store/experience";
 import { sunDirection } from "./sun";
 
@@ -344,11 +343,13 @@ export function Lake() {
 
   useEffect(() => {
     let alive = true;
-    fetch("/data/lake_depth.bin")
-      .then((r) => r.arrayBuffer())
-      .then((ab) => {
+    trackPending(
+      fetchPacked("/data/lake_depth.dat").then(
+        async (d) => d ?? new Uint8Array(await (await fetch("/data/lake_depth.bin")).arrayBuffer()),
+      ),
+    )
+      .then((src) => {
         if (!alive) return;
-        const src = new Uint8Array(ab);
         const dst = depthMap.image.data as Uint8Array;
         const pixels = DEPTH_RES * DEPTH_RES;
         for (let i = 0; i < pixels; i++) {
@@ -366,15 +367,9 @@ export function Lake() {
   }, [depthMap]);
 
   const normals = useMemo(() => {
-    const loader = new TextureLoader();
     const prep = (url: string) => {
-      const t = loader.load(url);
-      t.wrapS = RepeatWrapping;
-      t.wrapT = RepeatWrapping;
+      const t = loadTexture(url);
       t.colorSpace = NoColorSpace;
-      t.minFilter = LinearMipmapLinearFilter;
-      t.magFilter = LinearFilter;
-      t.generateMipmaps = true;
       return t;
     };
     return {
@@ -409,8 +404,8 @@ export function Lake() {
   }, [reflectionEnabled, tier, size.width, size.height]);
 
   const material = useMemo(
-    () =>
-      new ShaderMaterial({
+    () => {
+      const m = new ShaderMaterial({
         vertexShader: vertex,
         fragmentShader: fragment,
         transparent: true,
@@ -444,7 +439,14 @@ export function Lake() {
             uTextureMatrix: { value: _textureMatrix },
           },
         ]),
-      }),
+      });
+      // UniformsUtils.merge() clones textures, and a clone never hears about data that arrives later
+      // (the lake then renders as a dry bed). Bind the live ones.
+      m.uniforms.uNormalA.value = normals.a;
+      m.uniforms.uNormalB.value = normals.b;
+      m.uniforms.uDepthMap.value = depthMap;
+      return m;
+    },
     [normals, depthMap],
   );
 

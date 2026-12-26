@@ -25,7 +25,6 @@ import { atmo } from "@/lib/atmosphere";
 import { terrainHeight } from "@/lib/terrain";
 import { sunDirection } from "../world/sun";
 import { Boat } from "./Boat";
-import { Interiors } from "./Interiors";
 import { Lanterns } from "./Lanterns";
 import { Paths } from "./Paths";
 import { ResortDressing } from "./ResortDressing";
@@ -50,6 +49,8 @@ function groundRange(x: number, z: number, w: number, d: number, rotY: number) {
   }
   return { lo, hi };
 }
+
+const poolTopY = () => groundRange(estate.pool.x, estate.pool.z, estate.pool.w + 4, estate.pool.d + 6, 0).hi + 0.3;
 
 function makeTransform(x: number, y: number, z: number, rotY = 0) {
   return new Matrix4().compose(
@@ -200,15 +201,20 @@ function buildContactAO(items: { x: number; z: number; w: number; d: number; rot
 const aoVertex = /* glsl */ `
 attribute float aAlpha;
 varying float vAlpha;
+varying float vDist;
 void main() {
   vAlpha = aAlpha;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  vDist = -mv.z;
+  gl_Position = projectionMatrix * mv;
 }`;
 
 const aoFragment = /* glsl */ `
 varying float vAlpha;
+varying float vDist;
 void main() {
-  gl_FragColor = vec4(0.03, 0.04, 0.03, vAlpha);
+  // Fades out before cloud height, where it would draw as dark squares over the fog.
+  gl_FragColor = vec4(0.03, 0.04, 0.03, vAlpha * (1.0 - smoothstep(140.0, 260.0, vDist)));
 }`;
 
 /**
@@ -229,8 +235,7 @@ export function Estate() {
 
   const { meshes, lib, pool, plinthTransforms, aoGeo } = useMemo(() => {
     const lib = getKinaraMaterials();
-    const poolRange = groundRange(estate.pool.x, estate.pool.z, estate.pool.w + 4, estate.pool.d + 6, 0);
-    const poolTop = poolRange.hi + 0.3;
+    const poolTop = poolTopY();
 
     const plinths: Matrix4[] = [];
     const aoItems: { x: number; z: number; w: number; d: number; rot: number; strength: number }[] = [];
@@ -397,18 +402,26 @@ export function Estate() {
       />
       {/* Soft perimeter contact ambient occlusion hugs the terrain around each footprint */}
       <mesh geometry={aoGeo} material={aoMat} renderOrder={1} />
-      <DeckLoungers poolTop={pool.top} />
-      <ResortDressing poolTop={pool.top} />
       <mesh
         geometry={poolGeometry}
         material={poolMaterial}
         position={[estate.pool.x, pool.waterY, estate.pool.z - 0.15]}
       />
+    </group>
+  );
+}
+
+/** Everything placed around the buildings. Streams in after them. */
+export function EstateDetails() {
+  const top = useMemo(() => poolTopY(), []);
+  return (
+    <>
+      <DeckLoungers poolTop={top} />
+      <ResortDressing poolTop={top} />
       <Paths />
       <Lanterns />
       <Boat />
-      <Interiors />
-    </group>
+    </>
   );
 }
 

@@ -15,15 +15,6 @@ const basePos = new Vector3();
 const lookAt = new Vector3();
 
 /**
- * Renders the main scene. Taking over the render loop (priority 1) is what lets the
- * vignettes draw on top of it in the same frame; post-processing can replace this later.
- */
-export function MainRender() {
-  useFrame(({ gl, scene, camera }) => gl.render(scene, camera), 1);
-  return null;
-}
-
-/**
  * The Experience cards' mini-scenes, drawn into the ONE canvas with viewport + scissor at
  * each card's slot rect (the slots are transparent holes in the DOM). Same idea as drei's
  * <View>, but a single loop that only runs while the Experiences section is near, measures

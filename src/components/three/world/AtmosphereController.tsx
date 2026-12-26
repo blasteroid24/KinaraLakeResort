@@ -58,6 +58,9 @@ export function AtmosphereController() {
     });
     computeAtmosphere(time.v, weights);
     frame.night = atmo.night;
+    frame.rain = atmo.rain;
+    frame.glow = atmo.glow;
+    frame.fireflies = atmo.fireflies;
 
     fog.color.copy(atmo.fog);
     // Thinner fog when flying high: distances are larger up there, and the hero needs clarity.

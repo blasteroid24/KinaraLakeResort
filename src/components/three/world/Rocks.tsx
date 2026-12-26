@@ -1,24 +1,21 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Color,
   Euler,
   IcosahedronGeometry,
   InstancedMesh,
-  LinearSRGBColorSpace,
   Matrix4,
   MeshStandardMaterial,
   Quaternion,
-  RepeatWrapping,
-  SRGBColorSpace,
-  TextureLoader,
   Vector3,
 } from "three";
 import { estate, footprints } from "@/data/estate";
 import { fbm, mulberry32 } from "@/lib/noise";
 import { TIER } from "@/lib/quality";
 import { lakeDistance, terrainHeight, terrainSlope } from "@/lib/terrain";
+import { loadTexture } from "@/lib/textures";
 import { useExperience } from "@/store/experience";
 
 const FOOTPRINTS = footprints();
@@ -140,20 +137,12 @@ const scl = new Vector3();
 
 export function Rocks() {
   const tier = useExperience((s) => s.tier);
-  const count = TIER[tier].rocks;
+  const [count] = useState(() => TIER[tier].rocks); // see Forest: tiers only change the draw count
 
   const assets = useMemo(() => {
-    const loader = new TextureLoader();
-    const map = loader.load("/textures/rock/albedo.webp");
-    const normalMap = loader.load("/textures/rock/normal.webp");
-    const roughnessMap = loader.load("/textures/rock/rough.webp");
-    [map, normalMap, roughnessMap].forEach((t, i) => {
-      t.wrapS = RepeatWrapping;
-      t.wrapT = RepeatWrapping;
-      t.repeat.set(1.6, 1.6);
-      t.colorSpace = i === 0 ? SRGBColorSpace : LinearSRGBColorSpace;
-      t.anisotropy = 4;
-    });
+    const map = loadTexture("/textures/rock/albedo.webp", { srgb: true, repeat: 1.6 });
+    const normalMap = loadTexture("/textures/rock/normal.webp", { repeat: 1.6 });
+    const roughnessMap = loadTexture("/textures/rock/rough.webp", { repeat: 1.6 });
 
     const geometry = makeBoulderGeometry();
     const material = new MeshStandardMaterial({
@@ -185,6 +174,10 @@ export function Rocks() {
     inst.computeBoundingSphere();
     return inst;
   }, [assets, count]);
+
+  useEffect(() => {
+    mesh.count = Math.min(mesh.instanceMatrix.count, TIER[tier].rocks);
+  }, [mesh, tier]);
 
   useEffect(() => {
     return () => {

@@ -85,3 +85,12 @@ One line per judgment call: decision — why.
 - **Remaining console warning** is `THREE.Clock` deprecation from inside @react-three/fiber; it clears when R3F moves to `THREE.Timer`. Our own `toNonIndexed()` calls are now guarded.
 - **create-next-app leftovers** (`file/globe/next/vercel/window.svg`) removed; nothing referenced them.
 - **README** documents run/build, URL flags, the scroll → anchor → rail pipeline, render priorities, tiers, fallbacks and the reskin path (`site.ts`, `rail.ts`, `estate.ts`).
+
+## Mobile load pass
+
+- **Loader gates on the opening shot only**; the rest streams in layers. Its safety timeout is 6 s (was 10 s) and a painted sky shows if the scene is still loading.
+- **Shaders are precompiled with an HDR target bound** when post-processing is on: three bakes tone mapping/output colour space per render target, so compiling without it warmed the wrong programs.
+- **Light count is kept stable or pre-warmed** (`warmLightVariants`): toggling a light recompiles every lit material.
+- **Tier drops only lower instance counts**; scatter is seeded, so a lower tier is a prefix of a higher one. PerformanceMonitor starts after streaming, so load hitches don't demote the device.
+- **Lake depth map** is bound after `UniformsUtils.merge()`, which clones textures; the clone missed late data and the lake drew as a dry bed.
+- **audio.ts reads weather from `frame`**, not `atmosphere.ts`, which kept three.js in the initial bundle.

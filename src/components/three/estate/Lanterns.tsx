@@ -168,6 +168,7 @@ export function Lanterns() {
           distance={p.distance}
           decay={2}
           visible={false}
+          userData={{ lightGroup: "lanterns" }}
         />
       ))}
     </>

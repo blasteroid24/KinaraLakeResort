@@ -5,90 +5,83 @@ import { useEffect, useMemo, useState } from "react";
 import {
   BufferAttribute,
   Color,
-  LinearSRGBColorSpace,
+  DataTexture,
   MeshStandardMaterial,
   PlaneGeometry,
-  RepeatWrapping,
-  SRGBColorSpace,
-  TextureLoader,
+  type Texture,
 } from "three";
 import { atmo } from "@/lib/atmosphere";
 import { TIER } from "@/lib/quality";
+import { type TerrainBake, loadTerrainBake } from "@/lib/terrainBake";
+import { loadTexture, textureReady } from "@/lib/textures";
 import { useExperience } from "@/store/experience";
 
 const SIZE_X = 1300;
 const SIZE_Z = 1300;
 const CENTER_Z = -220;
 const SNOW_TINT = new Color("#f4f7fa");
-const BAKE_SEG = 260;
-const BAKE_SIDE = BAKE_SEG + 1;
 const H_MIN = -32;
 const H_MAX = 320;
 
-let bakePromise: Promise<DataView> | null = null;
-function loadTerrainBake(): Promise<DataView> {
-  if (!bakePromise) {
-    bakePromise = fetch("/data/terrain_260.bin")
-      .then((r) => r.arrayBuffer())
-      .then((ab) => new DataView(ab));
-  }
-  return bakePromise;
-}
-
-function sampleBake(dv: DataView, u: number, v: number) {
-  const fx = Math.max(0, Math.min(BAKE_SEG, u * BAKE_SEG));
-  const fz = Math.max(0, Math.min(BAKE_SEG, v * BAKE_SEG));
+/** Bilinear sample of the baked grid at u, v in 0..1, written into `out` as height, grass, tone, AO. */
+function sampleBake(bake: TerrainBake, u: number, v: number, out: Float32Array) {
+  const { seg, height, attrs } = bake;
+  const side = seg + 1;
+  const fx = Math.max(0, Math.min(seg, u * seg));
+  const fz = Math.max(0, Math.min(seg, v * seg));
   const x0 = Math.floor(fx);
   const z0 = Math.floor(fz);
-  const x1 = Math.min(BAKE_SEG, x0 + 1);
-  const z1 = Math.min(BAKE_SEG, z0 + 1);
   const tx = fx - x0;
   const tz = fz - z0;
-
-  const read = (ix: number, iz: number, byteOff: number, isU16 = false) => {
-    const off = (iz * BAKE_SIDE + ix) * 5 + byteOff;
-    return isU16 ? dv.getUint16(off, true) : dv.getUint8(off);
-  };
-  const bilerp = (byteOff: number, isU16 = false) => {
-    const a = read(x0, z0, byteOff, isU16);
-    const b = read(x1, z0, byteOff, isU16);
-    const c = read(x0, z1, byteOff, isU16);
-    const d = read(x1, z1, byteOff, isU16);
-    return (a * (1 - tx) + b * tx) * (1 - tz) + (c * (1 - tx) + d * tx) * tz;
-  };
-
-  return {
-    h: H_MIN + (bilerp(0, true) / 65535) * (H_MAX - H_MIN),
-    gw: bilerp(2) / 255,
-    tone: 0.5 + (bilerp(3) / 255) * 0.8,
-    ao: 0.5 + (bilerp(4) / 255) * 0.65,
-  };
+  const a = z0 * side + x0;
+  const b = x0 < seg ? a + 1 : a;
+  const c = z0 < seg ? a + side : a;
+  const d = c + (b - a);
+  const wa = (1 - tx) * (1 - tz);
+  const wb = tx * (1 - tz);
+  const wc = (1 - tx) * tz;
+  const wd = tx * tz;
+  out[0] = H_MIN + ((height[a] * wa + height[b] * wb + height[c] * wc + height[d] * wd) / 65535) * (H_MAX - H_MIN);
+  for (let k = 0; k < 3; k++) {
+    out[k + 1] = (attrs[a * 3 + k] * wa + attrs[b * 3 + k] * wb + attrs[c * 3 + k] * wc + attrs[d * 3 + k] * wd) / 255;
+  }
+  out[2] = 0.5 + out[2] * 0.8;
+  out[3] = 0.5 + out[3] * 0.65;
 }
 
-function loadTerrainTex(url: string, srgb: boolean) {
-  const tex = new TextureLoader().load(url);
-  tex.wrapS = RepeatWrapping;
-  tex.wrapT = RepeatWrapping;
-  tex.colorSpace = srgb ? SRGBColorSpace : LinearSRGBColorSpace;
-  tex.anisotropy = 4;
-  return tex;
+/** 1×1 stand-in used until the real map has streamed in. */
+function flatTexture(r: number, g: number, b: number) {
+  const t = new DataTexture(new Uint8Array([r, g, b, 255]), 1, 1);
+  t.needsUpdate = true;
+  return t;
 }
+
+/** Close-range detail, invisible from above the clouds: streamed in after the opening shot. */
+const DETAIL_MAPS = [
+  ["uPebbleTex", "/textures/pebbles/albedo.webp", true],
+  ["uRockNorm", "/textures/rock/normal.webp", false],
+  ["uCliffNorm", "/textures/cliff/normal.webp", false],
+  ["uMeadowNorm", "/textures/meadow/normal.webp", false],
+  ["uPebbleNorm", "/textures/pebbles/normal.webp", false],
+  ["uCliffRough", "/textures/cliff/rough.webp", false],
+] as const;
 
 /**
  * Smooth high-res displaced terrain with world-space triplanar PBR blending:
  * Poly Haven meadow ground, Ganges river pebbles along the wet shoreline,
  * alpine granite/cliff rock with sedimentary strata on steep slopes, and wind-swept snow.
- * Reads pre-baked /data/terrain_260.bin (~3 ms build vs ~500 ms synchronous fbm() on mount).
+ * Heights come pre-baked from /data/terrain_*.dat (no synchronous fbm() on mount).
  */
-export function Terrain() {
+export function Terrain({ detail }: { detail: boolean }) {
   const tier = useExperience((s) => s.tier);
-  const seg = TIER[tier].terrainSeg;
+  // Fixed at the starting tier: rebuilding the ground mid-scroll costs more than it saves.
+  const [seg] = useState(() => TIER[tier].terrainSeg);
   const [geometry, setGeometry] = useState<PlaneGeometry | null>(null);
 
   useEffect(() => {
     let alive = true;
     loadTerrainBake()
-      .then((dv) => {
+      .then((bake) => {
         if (!alive) return;
         const g = new PlaneGeometry(SIZE_X, SIZE_Z, seg, seg);
         g.rotateX(-Math.PI / 2);
@@ -98,16 +91,17 @@ export function Terrain() {
         const tone = new Float32Array(pos.count);
         const ao = new Float32Array(pos.count);
         const side = seg + 1;
+        const s = new Float32Array(4);
 
         for (let j = 0; j < side; j++) {
           const v = j / seg;
           for (let i = 0; i < side; i++) {
             const idx = j * side + i;
-            const s = sampleBake(dv, i / seg, v);
-            pos.setY(idx, s.h);
-            grass[idx] = s.gw;
-            tone[idx] = s.tone;
-            ao[idx] = s.ao;
+            sampleBake(bake, i / seg, v, s);
+            pos.setY(idx, s[0]);
+            grass[idx] = s[1];
+            tone[idx] = s[2];
+            ao[idx] = s[3];
           }
         }
 
@@ -127,15 +121,12 @@ export function Terrain() {
   useEffect(() => () => { geometry?.dispose(); }, [geometry]);
 
   const { material, textures } = useMemo(() => {
-    const texRock = loadTerrainTex("/textures/rock/albedo.webp", true);
-    const texCliff = loadTerrainTex("/textures/cliff/albedo.webp", true);
-    const texMeadow = loadTerrainTex("/textures/meadow/albedo.webp", true);
-    const texPebbles = loadTerrainTex("/textures/pebbles/albedo.webp", true);
-    const texRockNorm = loadTerrainTex("/textures/rock/normal.webp", false);
-    const texCliffNorm = loadTerrainTex("/textures/cliff/normal.webp", false);
-    const texMeadowNorm = loadTerrainTex("/textures/meadow/normal.webp", false);
-    const texPebblesNorm = loadTerrainTex("/textures/pebbles/normal.webp", false);
-    const texCliffRough = loadTerrainTex("/textures/cliff/rough.webp", false);
+    const texRock = loadTexture("/textures/rock/albedo.webp", { srgb: true });
+    const texCliff = loadTexture("/textures/cliff/albedo.webp", { srgb: true });
+    const texMeadow = loadTexture("/textures/meadow/albedo.webp", { srgb: true });
+    const flatNormal = flatTexture(128, 128, 255);
+    const flatPebble = flatTexture(122, 116, 106);
+    const flatRough = flatTexture(200, 200, 200);
 
     const uniforms = {
       uGrass: { value: new Color("#7fa257") },
@@ -143,12 +134,12 @@ export function Terrain() {
       uRockTex: { value: texRock },
       uCliffTex: { value: texCliff },
       uMeadowTex: { value: texMeadow },
-      uPebbleTex: { value: texPebbles },
-      uRockNorm: { value: texRockNorm },
-      uCliffNorm: { value: texCliffNorm },
-      uMeadowNorm: { value: texMeadowNorm },
-      uPebbleNorm: { value: texPebblesNorm },
-      uCliffRough: { value: texCliffRough },
+      uPebbleTex: { value: flatPebble as Texture },
+      uRockNorm: { value: flatNormal as Texture },
+      uCliffNorm: { value: flatNormal as Texture },
+      uMeadowNorm: { value: flatNormal as Texture },
+      uPebbleNorm: { value: flatNormal as Texture },
+      uCliffRough: { value: flatRough as Texture },
       uSnowLine: { value: 152 },
     };
 
@@ -311,6 +302,10 @@ landCol = mix(landCol, snowCol, snowMask);
 diffuseColor.rgb = landCol * vAO;
 
 // Micro-relief normal perturbation using Poly Haven normal maps (rock, cliff, meadow, pebbles)
+#ifdef TERRAIN_LITE
+vec3 tWorldNormOut = wn;
+float tRockRough = 0.78;
+#else
 float camDistT = distance(cameraPosition, wp);
 float normFade = 1.0 - smoothstep(140.0, 620.0, camDistT);
 vec3 stoneN = mix(
@@ -326,7 +321,8 @@ vec3 landN = mix(stoneN, meadowN, gw);
 landN = mix(landN, pebbleN, shoreMask * (0.94 - smoothstep(0.5, 1.8, h) * 0.35));
 landN = mix(landN, wn, snowMask * 0.68);
 vec3 tWorldNormOut = normalize(mix(wn, landN, normFade));
-float tRockRough = triplanar(uCliffRough, wp, wn, 0.045).g;`,
+float tRockRough = triplanar(uCliffRough, wp, wn, 0.045).g;
+#endif`,
         )
         .replace(
           "#include <roughnessmap_fragment>",
@@ -347,17 +343,7 @@ normal = normalize((viewMatrix * vec4(tWorldNormOut, 0.0)).xyz);`,
     m.userData.uniforms = uniforms;
     return {
       material: m,
-      textures: [
-        texRock,
-        texCliff,
-        texMeadow,
-        texPebbles,
-        texRockNorm,
-        texCliffNorm,
-        texMeadowNorm,
-        texPebblesNorm,
-        texCliffRough,
-      ],
+      textures: [texRock, texCliff, texMeadow, flatNormal, flatPebble, flatRough],
     };
   }, []);
 
@@ -367,6 +353,34 @@ normal = normalize((viewMatrix * vec4(tWorldNormOut, 0.0)).xyz);`,
       material.dispose();
     };
   }, [material, textures]);
+
+  // Low tier: no normal/roughness detail (about a third of this shader's texture reads).
+  const lite = tier === "low";
+  useEffect(() => {
+    const defines = (material.defines ??= {});
+    if (lite === "TERRAIN_LITE" in defines) return;
+    if (lite) defines.TERRAIN_LITE = "";
+    else delete defines.TERRAIN_LITE;
+    material.needsUpdate = true;
+  }, [material, lite]);
+
+  useEffect(() => {
+    if (!detail) return;
+    let alive = true;
+    const loaded: Texture[] = [];
+    for (const [uniform, path, srgb] of DETAIL_MAPS) {
+      if (lite && uniform !== "uPebbleTex") continue;
+      const tex = loadTexture(path, { srgb });
+      loaded.push(tex);
+      void textureReady(path).then(() => {
+        if (alive && tex.source.data) material.userData.uniforms[uniform].value = tex;
+      });
+    }
+    return () => {
+      alive = false;
+      loaded.forEach((t) => t.dispose());
+    };
+  }, [material, detail, lite]);
 
   useFrame(() => {
     material.userData.uniforms.uGrass.value.copy(atmo.grass);

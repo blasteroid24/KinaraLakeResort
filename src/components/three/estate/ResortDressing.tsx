@@ -344,9 +344,8 @@ export function ResortDressing({ poolTop }: { poolTop: number }) {
     built.crownMat.color.copy(atmo.foliage).lerp(atmo.pine, 0.35);
 
     if (fireLight.current) {
-      const visible = camera.position.y < 115;
-      fireLight.current.visible = visible;
-      if (visible) {
+      // Dimmed, never hidden: changing the number of lights makes three recompile every material.
+      if (camera.position.y < 115) {
         const flick = 0.85 + 0.15 * Math.sin(t * 7.8) * Math.sin(t * 3.3 + 0.9);
         fireLight.current.intensity = (5.5 + atmo.glow * 24) * flick;
       }

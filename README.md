@@ -23,8 +23,8 @@ pnpm site:probe     # terrain height / slope at candidate estate positions
 ```
 
 `out/` is plain static files: host it on any static host or CDN (Vercel, Netlify,
-Cloudflare Pages, S3). Enable gzip or brotli; the initial JS is about 266 KB gzipped, and the
-3D scene chunk loads behind the intro loader.
+Cloudflare Pages, S3). Enable gzip or brotli; the
+3D scene chunk loads behind the intro loader. Give `/textures*`, `/models` and `/data` a long cache lifetime.
 
 ### URL flags
 
@@ -91,6 +91,15 @@ whatever the section heights are.
 The composer renders into a half-float target: bloom sees real HDR highlights and ACES tone
 mapping is applied once, after it. Bloom strength follows `frame.night`, so it is almost off
 by day and glows on windows and lanterns at dusk.
+
+### Loading
+
+The loader waits only for the opening shot (sky, clouds, mountains, far trees). `World.tsx` then streams
+the lake, estate, details and interiors as `<Layer>`s: each stays hidden until its files are in, its
+shaders compiled and its textures uploaded. Deep links (`/#rooms`) wait for every layer.
+
+Phones and the low tier use `public/textures-sm/`. After changing a texture or photo run
+`sh scripts/optimize-assets.sh`; after changing `terrain.ts` run `npx tsx scripts/bake-terrain.ts`.
 
 ## Quality tiers
 

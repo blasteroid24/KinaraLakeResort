@@ -24,6 +24,10 @@ export interface ExperienceState {
   debug: boolean;
   activeSection: SectionId;
   loaded: number;
+  /** The opening shot is on screen (`ready` can come earlier, from the loader's safety timeout). */
+  sceneReady: boolean;
+  /** Every scene layer has finished streaming in. */
+  streamed: boolean;
   ready: boolean;
   /** Loader has finished its exit; scroll unlocked, hero intro may play. */
   entered: boolean;
@@ -39,6 +43,8 @@ export interface ExperienceState {
   setWebgl: (s: WebGLStatus) => void;
   setActiveSection: (s: SectionId) => void;
   setLoaded: (p: number) => void;
+  setSceneReady: () => void;
+  setStreamed: () => void;
   setReady: () => void;
   setEntered: () => void;
   setActiveHotspot: (id: string | null) => void;
@@ -58,6 +64,8 @@ export const experienceStore = createStore<ExperienceState>()((set) => ({
   debug: false,
   activeSection: "hero",
   loaded: 0,
+  sceneReady: false,
+  streamed: false,
   ready: false,
   entered: false,
   activeHotspot: null,
@@ -73,6 +81,8 @@ export const experienceStore = createStore<ExperienceState>()((set) => ({
   setWebgl: (webgl) => set({ webgl }),
   setActiveSection: (activeSection) => set({ activeSection }),
   setLoaded: (loaded) => set((s) => ({ loaded: Math.max(s.loaded, loaded) })),
+  setSceneReady: () => set({ sceneReady: true }),
+  setStreamed: () => set({ streamed: true }),
   setReady: () => set({ ready: true, loaded: 1 }),
   setEntered: () => set({ entered: true }),
   setActiveHotspot: (activeHotspot) => set({ activeHotspot }),
@@ -103,6 +113,10 @@ export const frame = {
   scrollTime: 1,
   /** Smoothed atmosphere blend values, written by the scene, read by HTML (CSS vars). */
   night: 0,
+  /** Weather and glow mirrors for the soundscape, so audio.ts needs no three.js. */
+  rain: 0,
+  glow: 0,
+  fireflies: 0,
   /** Live camera altitude (world y) for altitude-reactive audio and HUD. */
   camY: 272,
 };

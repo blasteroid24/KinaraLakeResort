@@ -5,25 +5,19 @@ import {
   LinearSRGBColorSpace,
   MeshStandardMaterial,
   RepeatWrapping,
-  SRGBColorSpace,
   Texture,
-  TextureLoader,
 } from "three";
+import { loadTexture } from "@/lib/textures";
 
-const loader = new TextureLoader();
 const texCache = new Map<string, Texture>();
 
 function loadTex(path: string, srgb: boolean, repeat = 1): Texture {
   const key = `${path}:${srgb ? 1 : 0}:${repeat}`;
   let tex = texCache.get(key);
-  if (tex) return tex;
-  tex = loader.load(path);
-  tex.wrapS = RepeatWrapping;
-  tex.wrapT = RepeatWrapping;
-  tex.repeat.set(repeat, repeat);
-  tex.colorSpace = srgb ? SRGBColorSpace : LinearSRGBColorSpace;
-  tex.anisotropy = 4;
-  texCache.set(key, tex);
+  if (!tex) {
+    tex = loadTexture(path, { srgb, repeat });
+    texCache.set(key, tex);
+  }
   return tex;
 }
 

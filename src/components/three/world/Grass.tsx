@@ -1,7 +1,7 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   BufferAttribute,
   BufferGeometry,
@@ -334,8 +334,8 @@ function applySpots(mesh: InstancedMesh, spots: GrassSpot[]) {
 
 export function Grass() {
   const tier = useExperience((s) => s.tier);
-  const grassCount = TIER[tier].grass;
-  const reedCount = TIER[tier].reeds;
+  // See Forest: tiers only change the draw count
+  const [{ grass: grassCount, reeds: reedCount }] = useState(() => TIER[tier]);
 
   const assets = useMemo(() => {
     const grassGeo = makeGrassTuftGeometry();
@@ -374,6 +374,11 @@ export function Grass() {
     grass.receiveShadow = true;
     return { grass, reeds };
   }, [assets, grassCount, reedCount]);
+
+  useEffect(() => {
+    meshes.grass.count = Math.min(meshes.grass.instanceMatrix.count, TIER[tier].grass);
+    meshes.reeds.count = Math.min(meshes.reeds.instanceMatrix.count, TIER[tier].reeds);
+  }, [meshes, tier]);
 
   useEffect(() => {
     return () => {

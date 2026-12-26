@@ -7,17 +7,16 @@ import {
   BufferGeometry,
   Color,
   Group,
-  LinearSRGBColorSpace,
   Matrix4,
   Mesh,
   MeshStandardMaterial,
   PointLight,
-  TextureLoader,
   Vector3,
 } from "three";
 import { HERO_VILLA } from "@/data/estate";
 import type { RoomId } from "@/data/site";
 import { atmo } from "@/lib/atmosphere";
+import { loadTexture } from "@/lib/textures";
 import { experienceStore, useExperience } from "@/store/experience";
 import { mergeGltfPlacements } from "./glbMerge";
 import { getKinaraMaterials } from "./materials";
@@ -65,9 +64,8 @@ export function Interiors() {
       }));
 
     // Load Cycles-baked ambient occlusion map for the interior shell (glTF TEXCOORD_1 -> channel 1).
-    const aoTex = new TextureLoader().load("/textures/int_finishes_ao.webp");
+    const aoTex = loadTexture("/textures/int_finishes_ao.webp", { repeat: false });
     aoTex.flipY = false;
-    aoTex.colorSpace = LinearSRGBColorSpace;
     aoTex.channel = 1;
 
     // Extract int_finishes primitives directly so uv1 stays intact (never stripped by mergeGltfPlacements).
@@ -196,7 +194,8 @@ export function Interiors() {
     }
     if (hearthLight.current) {
       const fireOn = isNear && weights.current["cloud-suite"] > 0.08;
-      hearthLight.current.visible = fireOn;
+      hearthLight.current.visible = isNear; // same light count as roomLight, so one shader variant
+      hearthLight.current.intensity = 0;
       if (fireOn) {
         const t = clock.elapsedTime;
         const flick = 0.86 + 0.14 * Math.sin(t * 7.2) * Math.sin(t * 3.1 + 1.2);
@@ -222,6 +221,7 @@ export function Interiors() {
         distance={14}
         decay={2}
         visible={false}
+        userData={{ lightGroup: "interior" }}
       />
       <pointLight
         ref={hearthLight}
@@ -231,6 +231,7 @@ export function Interiors() {
         distance={9}
         decay={2}
         visible={false}
+        userData={{ lightGroup: "interior" }}
       />
       {ROOMS.map((id) => (
         <group

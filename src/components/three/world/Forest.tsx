@@ -1,7 +1,7 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   BufferAttribute,
   BufferGeometry,
@@ -10,17 +10,13 @@ import {
   DoubleSide,
   Euler,
   InstancedMesh,
-  LinearSRGBColorSpace,
   Matrix4,
   MeshDepthMaterial,
   MeshStandardMaterial,
   PlaneGeometry,
   Quaternion,
   RGBADepthPacking,
-  RepeatWrapping,
-  SRGBColorSpace,
   Texture,
-  TextureLoader,
   Vector3,
 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -29,23 +25,13 @@ import { footprints } from "@/data/estate";
 import { fbm, mulberry32 } from "@/lib/noise";
 import { TIER } from "@/lib/quality";
 import { estateMask, lakeDistance, terrainHeight, terrainSlope } from "@/lib/terrain";
+import { loadTexture } from "@/lib/textures";
 import { useExperience } from "@/store/experience";
 import { sunDirection } from "./sun";
 
 const FOOTPRINTS = footprints();
 const nearBuilding = (x: number, z: number, pad = 2) =>
   FOOTPRINTS.some((f) => (x - f.x) ** 2 + (z - f.z) ** 2 < (f.r + pad) ** 2);
-
-function loadTex(url: string, srgb: boolean, repeat = false): Texture {
-  const t = new TextureLoader().load(url);
-  if (repeat) {
-    t.wrapS = RepeatWrapping;
-    t.wrapT = RepeatWrapping;
-  }
-  t.colorSpace = srgb ? SRGBColorSpace : LinearSRGBColorSpace;
-  t.anisotropy = 4;
-  return t;
-}
 
 /** Gently arched card with anchor at bottom-center (0, 0, 0) extending along +Y. */
 function makeArchedCard(
@@ -434,15 +420,16 @@ function applySpots(mesh: InstancedMesh, spots: Spot[]) {
 
 export function Forest() {
   const tier = useExperience((s) => s.tier);
-  const total = TIER[tier].trees;
-  const shrubCount = TIER[tier].shrubs;
+  // Built once at the starting tier. Scatter order is seeded, so a lower tier is a prefix of the same
+  // list: stepping down only lowers the instance counts instead of rebuilding the forest mid-scroll.
+  const [{ trees: total, shrubs: shrubCount }] = useState(() => TIER[tier]);
 
   const assets = useMemo(() => {
-    const barkAlbedo = loadTex("/textures/bark/albedo.webp", true, true);
-    const barkNormal = loadTex("/textures/bark/normal.webp", false, true);
-    const barkRough = loadTex("/textures/bark/rough.webp", false, true);
-    const pineTex = loadTex("/textures/foliage/pine_bough.webp", true);
-    const broadTex = loadTex("/textures/foliage/broad_leaf.webp", true);
+    const barkAlbedo = loadTexture("/textures/bark/albedo.webp", { srgb: true });
+    const barkNormal = loadTexture("/textures/bark/normal.webp", { srgb: false });
+    const barkRough = loadTexture("/textures/bark/rough.webp", { srgb: false });
+    const pineTex = loadTexture("/textures/foliage/pine_bough.webp", { srgb: true, repeat: false });
+    const broadTex = loadTexture("/textures/foliage/broad_leaf.webp", { srgb: true, repeat: false });
 
     const time = { value: 0 };
     const wind = { value: 1 };
@@ -527,6 +514,16 @@ export function Forest() {
 
     return { pineBark, pineLeaf, broadBark, broadLeaf, shrubs };
   }, [assets, total, shrubCount]);
+
+  useEffect(() => {
+    const { trees, shrubs } = TIER[tier];
+    const cap = (m: InstancedMesh, n: number) => (m.count = Math.min(m.instanceMatrix.count, n));
+    cap(meshes.pineBark, Math.round(trees * 0.62));
+    cap(meshes.pineLeaf, Math.round(trees * 0.62));
+    cap(meshes.broadBark, Math.round(trees * 0.38));
+    cap(meshes.broadLeaf, Math.round(trees * 0.38));
+    cap(meshes.shrubs, shrubs);
+  }, [meshes, tier]);
 
   useEffect(() => {
     return () => {

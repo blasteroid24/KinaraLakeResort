@@ -6,9 +6,9 @@ import { type BloomEffect, BlendFunction, Effect, ToneMappingMode } from "postpr
 import { useEffect, useMemo, useRef } from "react";
 import { Color, HalfFloatType, Uniform } from "three";
 import { atmo } from "@/lib/atmosphere";
-import { TIER } from "@/lib/quality";
+import { postMode } from "@/lib/quality";
 import { frame, useExperience } from "@/store/experience";
-import { MainRender } from "./vignettes/Vignettes";
+import { MainRender } from "./MainRender";
 
 const gradeFragment = /* glsl */ `
 uniform vec3 uShadowTint;
@@ -129,10 +129,7 @@ function NightBloom({ peak }: { peak: number }) {
  */
 export function Effects() {
   const tier = useExperience((s) => s.tier);
-  const post =
-    typeof window !== "undefined" && new URLSearchParams(window.location.search).has("nopost")
-      ? "none"
-      : TIER[tier].post;
+  const post = postMode(tier);
 
   if (post === "none") return <MainRender />;
   if (post === "lite")

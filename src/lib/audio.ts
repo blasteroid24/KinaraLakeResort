@@ -1,4 +1,3 @@
-import { atmo } from "@/lib/atmosphere";
 import { experienceStore, frame } from "@/store/experience";
 
 /**
@@ -295,8 +294,8 @@ class KinaraAudio {
 
     const alt = Math.min(1, Math.max(0, (frame.camY - 12) / 210)); // 0 near lake · 1 above clouds
     const valley = 1 - alt;
-    const rain = atmo.rain;
-    const night = Math.min(1, Math.max(0, Math.max(frame.night, atmo.glow * 0.85)));
+    const rain = frame.rain;
+    const night = Math.min(1, Math.max(0, Math.max(frame.night, frame.glow * 0.85)));
     const dayClear = (1 - rain) * (1 - night) * valley;
 
     // Cross-fade every layer organically
@@ -309,7 +308,7 @@ class KinaraAudio {
     this.rainGain?.gain.setTargetAtTime(rain * 0.32 * (0.65 + valley * 0.35), now, 0.25);
     this.rainRoofGain?.gain.setTargetAtTime(rain * 0.22 * valley, now, 0.25);
 
-    const cricketLevel = night * (1 - rain * 0.8) * (0.35 + valley * 0.65) * atmo.fireflies;
+    const cricketLevel = night * (1 - rain * 0.8) * (0.35 + valley * 0.65) * frame.fireflies;
     this.cricketGain?.gain.setTargetAtTime(cricketLevel, now, 0.4);
 
     // Warm undertone subtly deepens during stillness / dusk

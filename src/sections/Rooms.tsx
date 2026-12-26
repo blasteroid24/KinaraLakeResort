@@ -93,7 +93,7 @@ export function Rooms() {
                     className="group relative mt-3.5 block aspect-video w-full overflow-hidden rounded-[2px] ring-1 ring-[var(--page-line)] ring-inset"
                   >
                     <Image
-                      src={`/images/rooms/${room.id}.jpg`}
+                      src={`/images/rooms/${room.id}.webp`}
                       alt={`${room.name} interior architectural study`}
                       width={960}
                       height={540}
@@ -161,7 +161,7 @@ export function Rooms() {
             className="relative w-full max-w-5xl overflow-hidden rounded-sm bg-[#0f1417] text-[#f3efe6] shadow-2xl ring-1 ring-white/15"
           >
             <Image
-              src={`/images/rooms/${room.id}.jpg`}
+              src={`/images/rooms/${room.id}.webp`}
               alt={`${room.name} interior architectural render`}
               width={960}
               height={540}
@@ -202,7 +202,7 @@ function RoomsList() {
         {site.rooms.map((r) => (
           <li key={r.id} className="scrim-strong overflow-hidden rounded-sm">
             <Image
-              src={`/images/rooms/${r.id}.jpg`}
+              src={`/images/rooms/${r.id}.webp`}
               alt={`${r.name} interior`}
               width={960}
               height={540}
