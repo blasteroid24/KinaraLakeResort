@@ -45,17 +45,22 @@ export function terrainHeight(x: number, z: number): number {
   // Rolling hills that grow away from the water (4 octaves: finer detail aliases into spikes on the mesh grid)
   const hillAmp = smoothstep(1.12, 2.8, e) * 46;
   const hills = (fbm(x * 0.0058 + 3.1, z * 0.0058 - 1.7, 4) * 0.5 + 0.5) * hillAmp;
-  // Northern range: broad massif + ridged peaks, tall enough to break the cloud sea (~195)
-  // Near foothills rise from the north shore; the main range sits far back and just breaks the cloud sea.
-  const foot = smoothstep(-140, -320, z) * (fbm(x * 0.006 + 2, z * 0.006, 3) * 0.5 + 0.5) * 30;
-  const north = smoothstep(-330, -640, z);
-  const massif = (fbm(x * 0.0016 + 7, z * 0.0016, 3) * 0.5 + 0.5) * 95;
-  // Broad smooth-stepped peaks (ridged noise has a cusp crest that reads as needles on a coarse mesh)
-  const peaks = smoothstep(-0.1, 0.55, fbm(x * 0.0027 + 11, z * 0.0027, 3)) * 110;
-  const mountains = foot + (massif + peaks) * north;
-  // Side ranges east and west so the valley reads as a bowl
-  const side = smoothstep(260, 520, Math.abs(x)) * smoothstep(300, -100, z);
-  const sideRange = smoothstep(-0.1, 0.5, fbm(x * 0.0045, z * 0.0045 + 5, 3)) * 85 * side;
+  // Northern range: broad massif + domain-warped alpine ridges breaking the cloud sea (~195)
+  const foot = smoothstep(-140, -320, z) * (fbm(x * 0.006 + 2, z * 0.006, 3) * 0.5 + 0.5) * 32;
+  const north = smoothstep(-290, -640, z);
+  const wx = x + fbm(x * 0.0021 + 1.3, z * 0.0021 + 4.7, 2) * 85;
+  const wz = z + fbm(x * 0.0021 - 5.2, z * 0.0021 + 2.1, 2) * 85;
+  const massif = (fbm(wx * 0.0016 + 7, wz * 0.0016, 4) * 0.5 + 0.5) * 98;
+  // Blend smooth peak base with alpine ridged crest so mountains show crisp arêtes without needle spikes
+  const ridgeA = 1 - Math.abs(fbm(wx * 0.0026 + 11, wz * 0.0026, 4));
+  const ridgeB = 1 - Math.abs(fbm(wx * 0.0052 - 3.4, wz * 0.0052 + 8.1, 3));
+  const peaks = (smoothstep(0.18, 0.96, ridgeA) ** 1.35 * 108 + ridgeB * ridgeA * 38);
+  const spur = smoothstep(-0.15, 0.55, fbm(x * 0.0029 + 19, z * 0.0029 - 6, 3)) * 28;
+  const mountains = foot + (massif + peaks + spur) * north;
+  // Side ranges east and west so the valley reads as a bowl with sculpted shoulders
+  const side = smoothstep(255, 515, Math.abs(x)) * smoothstep(260, -110, z);
+  const sideRidge = 1 - Math.abs(fbm(x * 0.0038 + 2.2, z * 0.0038 + 5.1, 3));
+  const sideRange = (smoothstep(0.22, 0.92, sideRidge) ** 1.25 * 96 + (fbm(x * 0.006, z * 0.006, 2) * 0.5 + 0.5) * 20) * side;
   let h = basin + slope + hills + mountains + sideRange;
   // Estate shelf: gentle terraces
   const m = estateMask(x, z) * smoothstep(0.85, 1.0, e);

@@ -28,6 +28,7 @@ export interface ExperienceState {
   /** Loader has finished its exit; scroll unlocked, hero intro may play. */
   entered: boolean;
   activeHotspot: string | null;
+  sound: boolean;
 
   setSeason: (s: SeasonId) => void;
   setTimeOfDay: (t: number, fromUser?: boolean) => void;
@@ -41,6 +42,8 @@ export interface ExperienceState {
   setReady: () => void;
   setEntered: () => void;
   setActiveHotspot: (id: string | null) => void;
+  setSound: (on: boolean) => void;
+  toggleSound: () => void;
 }
 
 export const experienceStore = createStore<ExperienceState>()((set) => ({
@@ -58,6 +61,7 @@ export const experienceStore = createStore<ExperienceState>()((set) => ({
   ready: false,
   entered: false,
   activeHotspot: null,
+  sound: false,
 
   setSeason: (season) => set({ season }),
   setTimeOfDay: (timeOfDay, fromUser = false) =>
@@ -72,6 +76,8 @@ export const experienceStore = createStore<ExperienceState>()((set) => ({
   setReady: () => set({ ready: true, loaded: 1 }),
   setEntered: () => set({ entered: true }),
   setActiveHotspot: (activeHotspot) => set({ activeHotspot }),
+  setSound: (sound) => set({ sound }),
+  toggleSound: () => set((s) => ({ sound: !s.sound })),
 }));
 
 export function useExperience<T>(selector: (s: ExperienceState) => T): T {
@@ -97,4 +103,6 @@ export const frame = {
   scrollTime: 1,
   /** Smoothed atmosphere blend values, written by the scene, read by HTML (CSS vars). */
   night: 0,
+  /** Live camera altitude (world y) for altitude-reactive audio and HUD. */
+  camY: 272,
 };

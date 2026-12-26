@@ -98,6 +98,7 @@ export function CameraRig() {
 
     camera.position.copy(pos);
     camera.lookAt(look);
+    frame.camY = pos.y;
     const cam = camera as PerspectiveCamera;
     // Narrow screens lose horizontal view; open the vertical FOV a little to compensate.
     const aspect = size.width / size.height;

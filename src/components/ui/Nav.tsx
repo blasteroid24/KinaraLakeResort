@@ -6,6 +6,7 @@ import { SECTION_IDS } from "@/data/rail";
 import { site } from "@/data/site";
 import { frame, useExperience } from "@/store/experience";
 import { ScrollLink } from "./ScrollLink";
+import { SoundToggle } from "./SoundToggle";
 
 const labels: Record<string, string> = {
   hero: site.sections.hero.label,
@@ -23,13 +24,26 @@ const labels: Record<string, string> = {
 
 export function Nav() {
   const bar = useRef<HTMLDivElement>(null);
+  const alt = useRef<HTMLSpanElement>(null);
   const active = useExperience((s) => s.activeSection);
   const index = SECTION_IDS.indexOf(active);
 
   useEffect(() => {
-    // Progress bar driven from the ticker, no React renders.
+    // Progress bar & altitude readout driven from the ticker, no React renders or redundant DOM writes.
+    let lastElev = -1;
+    let lastPage = -1;
     const tick = () => {
-      if (bar.current) bar.current.style.transform = `scaleX(${frame.page})`;
+      if (bar.current && Math.abs(frame.page - lastPage) > 0.0005) {
+        lastPage = frame.page;
+        bar.current.style.transform = `scaleX(${frame.page})`;
+      }
+      if (alt.current) {
+        const elev = Math.round(1180 + Math.max(0, frame.camY) * 4.55);
+        if (elev !== lastElev) {
+          lastElev = elev;
+          alt.current.textContent = `${elev.toLocaleString("en-IN")} m`;
+        }
+      }
     };
     gsap.ticker.add(tick);
     return () => gsap.ticker.remove(tick);
@@ -58,8 +72,13 @@ export function Nav() {
             <span className="tabular-nums">{String(index + 1).padStart(2, "0")}</span>
             <span className="mx-2">/</span>
             {labels[active]}
+            <span className="hidden opacity-45 lg:inline"> · </span>
+            <span ref={alt} className="hidden tabular-nums lg:inline">2,418 m</span>
           </p>
           <ul className="flex items-center gap-2 md:gap-4">
+            <li>
+              <SoundToggle />
+            </li>
             <li>
               <ScrollLink to="rooms" className="label-caps hidden px-2 py-2 hover:opacity-70 sm:inline-block">
                 Rooms

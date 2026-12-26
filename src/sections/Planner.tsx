@@ -1,6 +1,6 @@
 import { site } from "@/data/site";
 import { Eyebrow, Section } from "@/components/ui/Section";
-import { StayPlanner } from "@/components/ui/StayPlanner";
+import { LazyStayPlanner } from "@/components/ui/LazyStayPlanner";
 
 export function Planner() {
   const s = site.sections.planner;
@@ -11,7 +11,7 @@ export function Planner() {
         <h2 id="planner-title" className="text-display mb-10 text-3xl md:text-5xl" data-reveal="lines">
           {s.title}
         </h2>
-        <StayPlanner />
+        <LazyStayPlanner />
       </div>
     </Section>
   );

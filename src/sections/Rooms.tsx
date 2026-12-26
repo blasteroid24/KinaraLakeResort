@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useState } from "react";
+import Image from "next/image";
+import { useEffect, useId, useState } from "react";
 import { formatINR, site } from "@/data/site";
 import { Eyebrow, Section } from "@/components/ui/Section";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
@@ -17,9 +18,19 @@ export function Rooms() {
   const room = site.rooms.find((r) => r.id === roomId)!;
   const viewLabel = site.views.find((v) => v.id === view)!.label;
   const [open, setOpen] = useState(false);
+  const [lightbox, setLightbox] = useState(false);
   const moreId = useId();
   const desktop = useMediaQuery("(min-width: 768px)");
   const hidden = !open && !desktop;
+
+  useEffect(() => {
+    if (!lightbox) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightbox(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [lightbox]);
 
   return (
     <Section id="rooms" className={webgl === "unavailable" ? "py-24" : "h-[320svh]"}>
@@ -74,7 +85,25 @@ export function Rooms() {
             >
               <div className="min-h-0 overflow-hidden" inert={hidden}>
                 <div className="max-h-[46svh] overflow-y-auto md:max-h-none">
-                  <p className="text-muted mt-2 text-[0.95rem] leading-relaxed">
+                  {/* Editorial Cycles render plate — click to inspect full screen */}
+                  <button
+                    type="button"
+                    onClick={() => setLightbox(true)}
+                    aria-label={`View full-screen study of ${room.name}`}
+                    className="group relative mt-3.5 block aspect-video w-full overflow-hidden rounded-[2px] ring-1 ring-[var(--page-line)] ring-inset"
+                  >
+                    <Image
+                      src={`/images/rooms/${room.id}.jpg`}
+                      alt={`${room.name} interior architectural study`}
+                      width={960}
+                      height={540}
+                      className="h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-glide)] group-hover:scale-[1.03]"
+                    />
+                    <span className="label-caps absolute right-2.5 bottom-2.5 rounded-full bg-black/45 px-2.5 py-1 text-[0.6rem] text-white/90 backdrop-blur-[2px] transition-opacity duration-300 group-hover:bg-black/65">
+                      Inspect study
+                    </span>
+                  </button>
+                  <p className="text-muted mt-3 text-[0.95rem] leading-relaxed">
                     {room.description}
                   </p>
                   <dl className="mt-4 grid grid-cols-3 gap-3 text-sm">
@@ -117,6 +146,45 @@ export function Rooms() {
           </div>
         )}
       </div>
+
+      {/* Full-screen suite study lightbox */}
+      {lightbox && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${room.name} interior study`}
+          onClick={() => setLightbox(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/82 p-4 backdrop-blur-sm md:p-10"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-5xl overflow-hidden rounded-sm bg-[#0f1417] text-[#f3efe6] shadow-2xl ring-1 ring-white/15"
+          >
+            <Image
+              src={`/images/rooms/${room.id}.jpg`}
+              alt={`${room.name} interior architectural render`}
+              width={960}
+              height={540}
+              className="aspect-video w-full object-cover"
+            />
+            <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4 md:px-7">
+              <div>
+                <h3 className="text-display text-2xl">{room.name}</h3>
+                <p className="mt-0.5 text-sm text-white/70">
+                  {room.sizeSqm} m² · {room.bed} · Up to {room.maxGuests} guests
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLightbox(false)}
+                className="label-caps rounded-full border border-white/25 px-4 py-2 text-white/90 transition-colors hover:bg-white/10"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </Section>
   );
 }
@@ -132,15 +200,24 @@ function RoomsList() {
       </h2>
       <ul className="grid gap-6 md:grid-cols-3">
         {site.rooms.map((r) => (
-          <li key={r.id} className="scrim-strong rounded-sm p-6">
-            <h3 className="text-display text-2xl">{r.name}</h3>
-            <p className="mt-1 text-lg">
-              {formatINR(r.pricePerNight)} <span className="text-muted text-sm">/ night</span>
-            </p>
-            <p className="text-muted mt-3">{r.description}</p>
-            <p className="mt-3 text-sm">
-              {r.sizeSqm} m² · {r.bed} · up to {r.maxGuests} guests
-            </p>
+          <li key={r.id} className="scrim-strong overflow-hidden rounded-sm">
+            <Image
+              src={`/images/rooms/${r.id}.jpg`}
+              alt={`${r.name} interior`}
+              width={960}
+              height={540}
+              className="aspect-video w-full object-cover"
+            />
+            <div className="p-6">
+              <h3 className="text-display text-2xl">{r.name}</h3>
+              <p className="mt-1 text-lg">
+                {formatINR(r.pricePerNight)} <span className="text-muted text-sm">/ night</span>
+              </p>
+              <p className="text-muted mt-3">{r.description}</p>
+              <p className="mt-3 text-sm">
+                {r.sizeSqm} m² · {r.bed} · up to {r.maxGuests} guests
+              </p>
+            </div>
           </li>
         ))}
       </ul>

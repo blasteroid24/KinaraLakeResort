@@ -1,7 +1,7 @@
 "use client";
 
 import { createPortal, useFrame, useThree } from "@react-three/fiber";
-import { Fragment, useEffect, useMemo } from "react";
+import { Fragment, Suspense, useEffect, useMemo } from "react";
 import { Color, Fog, PerspectiveCamera, Scene, Vector3 } from "three";
 import { SECTION_IDS } from "@/data/rail";
 import { vignetteEls, vignetteHover } from "@/lib/vignettes";
@@ -134,7 +134,14 @@ export function Vignettes() {
   return (
     <>
       {entries.map((e) => (
-        <Fragment key={e.spec.id}>{createPortal(<e.spec.Scene v={e.v} />, e.scene)}</Fragment>
+        <Fragment key={e.spec.id}>
+          {createPortal(
+            <Suspense fallback={null}>
+              <e.spec.Scene v={e.v} />
+            </Suspense>,
+            e.scene,
+          )}
+        </Fragment>
       ))}
     </>
   );

@@ -8,10 +8,8 @@ import { TIER, downgrade } from "@/lib/quality";
 import { experienceStore, useExperience } from "@/store/experience";
 import { CameraRig } from "./CameraRig";
 import { HotspotProjector } from "./HotspotProjector";
-import { Warmup } from "./Warmup";
 import { World } from "./World";
 import { RailDebug } from "./RailDebug";
-import { Vignettes } from "./vignettes/Vignettes";
 import { Effects } from "./Effects";
 import { PerfOverlay } from "./PerfOverlay";
 import { ReducedCrossfade } from "./ReducedCrossfade";
@@ -24,6 +22,7 @@ export default function Experience() {
 
   return (
     <Canvas
+      shadows={TIER[tier].shadows ? "percentage" : false}
       dpr={TIER[tier].dpr}
       gl={{ antialias: false, powerPreference: "high-performance", stencil: false, alpha: false }}
       camera={{ fov: 42, near: 0.1, far: 2400, position: [0, 272, 380] }}
@@ -50,10 +49,8 @@ export default function Experience() {
       <HotspotProjector />
       <Suspense fallback={null}>
         <World />
-        <Warmup />
       </Suspense>
       <Effects />
-      <Vignettes />
       <ReducedCrossfade />
       {/* Rail markers only on ?debug=rail|free: they sit on the camera path and fill the view */}
       {railDebug && <RailDebug />}
